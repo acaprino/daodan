@@ -1,0 +1,261 @@
+"""Daodan's Linux machine as a person sees it: on or off, what its containers use, what they print, turned on and off by
+hand. On Windows it is the WSL 2 distribution of Daodan's Kiri (`container.DISTRO`), never another one of the user's.
+
+Reading starts nothing: a distribution that is off is only listed, since any command in it would turn it on, and the
+engine's own lock is read, never taken (`_busy`). One command gives a whole reading (`READ`): Kiri's `docker ps` and `docker stats` and the
+kernel's `/proc/meminfo`. Several `wsl.exe` at once were seen to answer late or not at all (25 December 2026), so the
+callers share one reading (`Machine.read`) and one that does not answer is a state, never an error of the page.
+
+What a container prints is read only where the run that made it says it holds no private value
+(`container.hold_phase`), and passes the same check as every output (`container._checked_output`).
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import shutil
+import subprocess
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+from daodan.core import container, engine_pass
+from daodan.core.engine_tools import _meminfo
+
+ANSWER = 20  # seconds a reading waits
+FRESH = 3  # seconds a reading is good for whoever asks next
+RELEASED = 5  # seconds an analysis that was just stopped has to leave the engine
+MARK = "@@daodan-part"  # between the parts of a reading
+CLI = f"{container.DOCKER} -H {container.SOCKET}"
+NO_ENGINE = "@@daodan-no-engine"  # in the place of the containers: the distribution runs, Kiri's daemon does not
+READ = (f"cat /proc/meminfo; echo {MARK}; {CLI} ps -a --no-trunc --format '{{{{json .}}}}' || echo {NO_ENGINE}; "
+        f"echo {MARK}; {CLI} stats --no-stream --format '{{{{json .}}}}'")
+NOT_HERE = ("Daodan's Linux machine is a WSL 2 distribution of Windows: on this system the engine runs only while an "
+            "analysis does", "open the page while an analysis runs commands to follow its steps")
+BUSY = "the machine works for an analysis: stop the analysis first"
+
+
+def _on() -> bool:
+    """Whether the distribution runs. `--list --running` starts nothing."""
+    listed = container.wsl("--list", "--running", "--quiet", timeout=ANSWER).stdout.decode("utf-8", "replace")
+    return container.DISTRO in listed.split()
+
+
+def _busy(home: Path) -> bool:
+    """Whether an operation holds the engine now. Windows refuses to read a byte another one locked, in an empty file
+    too: so the page never takes the lock, which would turn away an analysis that asks for it in that instant."""
+    try:
+        with (home / "engine.lock").open("rb") as lock:
+            lock.read(1)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    return False
+
+
+def _rows(text: str) -> list[dict]:
+    """The JSON lines of a `docker` listing; a line of its own words is no row."""
+    rows = []
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+def _percent(text) -> float | None:
+    try:
+        return float(str(text).rstrip("%"))
+    except ValueError:
+        return None
+
+
+def _instant(text) -> str | None:
+    """`docker ps`'s `CreatedAt` (`2026-12-25 14:10:08 +0000 UTC`) as an ISO instant."""
+    try:
+        return datetime.strptime(" ".join(str(text).split()[:3]), "%Y-%m-%d %H:%M:%S %z").isoformat()
+    except ValueError:
+        return None
+
+
+def _phases() -> dict[str, dict]:
+    """What the runs in course say of their containers (`container.hold_phase`), by name."""
+    found: dict[str, dict] = {}
+    folder = container.volume_registry()
+    for entry in folder.glob("*.json") if folder.is_dir() else []:
+        try:
+            held = json.loads(entry.read_text(encoding="utf-8"))
+            alive = engine_pass._pass_alive({"pid": held["pid"], "process_started": held.get("process_started")})
+            phases = held.get("phases") or {}
+            if alive:
+                found.update({box: said for box, said in phases.items() if isinstance(said, dict)})
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue  # an entry being written, or an older one: its containers stay without words
+    return found
+
+
+def _role(name: str) -> str:
+    """The part a container has in a run, by the name the run gave it (`container.RUN_NAME`); `phase` runs a step."""
+    found = container.RUN_NAME.fullmatch(name)
+    return "other" if found is None else found["kind"] or "phase"
+
+
+def _containers(listed: str, used: str) -> list[dict]:
+    use = {row.get("Name"): row for row in _rows(used)}
+    phases, rows = _phases(), []
+    for row in _rows(listed):
+        name = str(row.get("Names") or "")
+        now, said = use.get(name) or {}, phases.get(name) or {}
+        rows.append({"name": name, "role": _role(name), "phase": said.get("phase"), "state": row.get("State"),
+                     "image": str(row.get("Image") or "").partition("@")[0], "since": _instant(row.get("CreatedAt")),
+                     "readable": said.get("private") is False,
+                     **({"cpu": _percent(now.get("CPUPerc")), "memory": _percent(now.get("MemPerc")),
+                         "memory_used": now.get("MemUsage"), "network": now.get("NetIO"), "disk": now.get("BlockIO")}
+                        if now else {})})
+    return rows
+
+
+def _disk(home: Path) -> dict | None:
+    """The bytes the distribution's disk takes on the PC and those left there: that file grows with what is downloaded."""
+    try:
+        folder = container.registered_distros()[1].get(container.DISTRO)
+        used = sum(file.stat().st_size for file in Path(folder).glob("*.vhdx")) if folder else 0
+        return {"used": used, "free": shutil.disk_usage(home).free, "drive": home.drive or str(home)}
+    except OSError:
+        return None
+
+
+class Machine:
+    """The machine for one App: its last reading, shared by whoever asks, and whether this App turned it on."""
+
+    def __init__(self):
+        self._lock = threading.Lock()  # one reading, one start or one stop at a time
+        self._last: tuple[float, dict] | None = None
+        self._turning: str | None = None  # `starting` or `stopping`, while a person's request is carried out
+        self._by_hand = False
+        self._empty = False  # the distribution runs with no engine: it goes off by itself if nothing is run in it
+
+    def read(self) -> dict:
+        """`state` (`on`, `off`, `starting`, `stopping`, `no_answer`, or `unavailable` with its cause and remedy), `busy`
+        (an operation holds it), its memory, its disk and its containers with what each uses now."""
+        if turning := self._turning:
+            return {"state": turning, "containers": []}
+        with self._lock:
+            if self._last is None or time.monotonic() - self._last[0] > FRESH:
+                self._last = (time.monotonic(), self._read())
+            return self._last[1]
+
+    def _read(self) -> dict:
+        if gap := container.unavailable():
+            return {"state": "unavailable", "cause": gap.cause, "remedy": gap.remedy}
+        if os.name != "nt":
+            return {"state": "unavailable", "cause": NOT_HERE[0], "remedy": NOT_HERE[1]}
+        found: dict = {"containers": []}
+        try:
+            home = container.engine_home()
+            found = {"busy": _busy(home), "disk": _disk(home) if home.is_dir() else None, "containers": []}
+            running = _on()
+            self._empty = self._empty and running and not found["busy"]
+            if not running or self._empty:
+                return {"state": "off", **found}
+            answer = container.wsl(*container.distro_argv()[1:], "/bin/sh", "-c", READ, timeout=ANSWER)
+            parts = answer.stdout.decode("utf-8", "replace").split(MARK)
+            if len(parts) != 3:  # turned off while it was read, or no answer
+                return {"state": "no_answer" if _on() else "off", **found}
+        except container.Gap as gap:
+            return {"state": "unavailable", "cause": gap.cause, "remedy": gap.remedy}
+        except (OSError, subprocess.TimeoutExpired):
+            return {"state": "no_answer", **found}
+        if NO_ENGINE in parts[1] and not found["busy"]:
+            # A run turned it off between the two commands, and the second one turned it on again: nothing more is run
+            # in it, so WSL turns it off, and until then it is what the person sees it as.
+            self._empty = True
+            return {"state": "off", **found}
+        try:
+            memory = _meminfo(parts[0])
+            found["memory"] = {"total": memory["MemTotal"], "used": memory["MemTotal"] - memory["MemAvailable"]}
+        except (KeyError, ValueError, IndexError):
+            pass  # the containers are read all the same
+        return {"state": "on", **found, "containers": _containers(parts[1], parts[2])}
+
+    def log(self, name: str) -> dict:
+        """The last lines `name` printed: `shown` with its `text`, or why not: `private` (its run holds values that only
+        the run itself can hide, until the phase ends), `withheld` (the secret check did not pass it) or `gone`."""
+        said = _phases().get(name)
+        if said is None or _role(name) != "phase":
+            return {"state": "private" if container.run_name(name, container.CONTAINERS) else "gone"}
+        if said.get("private") is not False:
+            return {"state": "private"}
+        if self._turning:
+            return {"state": "gone"}
+        try:
+            with self._lock:
+                if not _on():
+                    return {"state": "gone"}
+                answer = subprocess.run([*container.distro_argv(), container.DOCKER, "-H", container.SOCKET, "logs",
+                                         "--tail", str(container.LOG_READ), name], stdin=subprocess.DEVNULL,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=ANSWER)
+        except container.Gap:
+            return {"state": "gone"}
+        except (OSError, subprocess.TimeoutExpired):
+            return {"state": "no_answer"}
+        if answer.returncode:
+            return {"state": "gone"}
+        text = container.ANSI.sub("", answer.stdout.decode("utf-8", "replace"))
+        checked = container._checked_output([text], None, [])
+        return {"state": "withheld"} if checked is None else {"state": "shown", "text": checked[0]}
+
+    def start(self) -> None:
+        """Turn the machine on and leave it on: until `stop`, or the next analysis, which takes it over. A Gap says why
+        it cannot, one that works for an analysis included."""
+        if os.name != "nt" and container.unavailable() is None:
+            raise container.Gap(*NOT_HERE)
+        if gap := container.unavailable():
+            raise gap
+        with self._turned("starting"):
+            container.own_engine(kept=True)
+            self._by_hand = True
+
+    @contextlib.contextmanager
+    def _turned(self, state: str):
+        """One request of a person at a time; whoever reads meanwhile is told `state`."""
+        with self._lock:
+            self._turning = state
+            try:
+                yield
+            finally:
+                self._turning = self._last = None
+
+    def stop(self, wait: float = 0) -> None:
+        """Turn the machine off, unless an operation still holds it after `wait` seconds (`BUSY`)."""
+        with self._turned("stopping"):
+            home = container.engine_home()
+            if os.name != "nt" or not home.is_dir():
+                return
+            until = time.monotonic() + wait
+            while (lock := container.engine_lock(home)) is None:
+                if time.monotonic() >= until:
+                    raise ValueError(BUSY)
+                time.sleep(0.25)
+            try:
+                self._by_hand = False
+                container.wsl("--terminate", container.DISTRO)
+                # As after an analysis: the user's own `wsl` never opens Daodan's distribution (`ensure_distro`).
+                if container.registered_distros()[0] == container.DISTRO:
+                    container.remove_distro()
+            finally:
+                lock.close()
+
+    def close(self) -> None:
+        """The App ends: a machine it turned on by hand goes with it, one an analysis took over stays the analysis's."""
+        if self._by_hand:
+            try:
+                self.stop()
+            except (ValueError, OSError, container.Gap, subprocess.TimeoutExpired):
+                pass

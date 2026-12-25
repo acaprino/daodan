@@ -8,7 +8,7 @@ import { CallsResult } from './calls-screen.tsx';
 import { DependencySecurity } from './dependency-security.tsx';
 import { CommandsResult } from './command-list.tsx';
 import { EntriesResult } from './entries-screen.tsx';
-import { modulePhase } from './notices.ts';
+import { modulePhase, withinWords } from './notices.ts';
 import { currentAction, planSteps } from './plan.ts';
 import type { StepRow } from './plan.ts';
 import { FilesResult, ModulesResult, ReadingResult, TechnologiesResult } from './premap-screen.tsx';
@@ -33,12 +33,18 @@ function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[];
   const now = currentAction(s);
   const phase = row.id === 'run_and_observe' && row.status === 'running' ? modulePhase(s) : undefined;
   const action = now?.action.step === row.id ? now : null;
+  const within = !phase && action?.within ? withinWords(action.within) : null;  // what the action does in its container now
   return <>
     {advice.filter(one => one.tone === 'error').map(({ title, text }) => <Note key={title} tone="error" title={title}><Text pre data-selectable="">{text}</Text></Note>)}
     {!fill && (phase || action) && <Column>
       <Text variant="strong" role={phase ? 'status' : undefined}>{phase || action?.action.title}</Text>
       <Progress aria-label="Azione in corso" value={!phase && action?.total ? Math.round(100 * action.done / action.total) : null}
         showValue={!phase && Boolean(action?.total)} />
+    </Column>}
+    {!fill && within && <Column>
+      <Text role="status">{within.title}</Text>
+      <Progress aria-label={within.title} size="sm" value={within.percent} valueText={within.count || undefined} showValue={within.percent !== null} />
+      {within.since && <Text variant="note">{within.since}</Text>}
     </Column>}
     {!fill && advice.filter(one => one.tone === 'warning').map(({ title, text, items }) => <Note key={title} tone="warning" announce={false} title={title} items={items}>{text}</Note>)}
   </>;

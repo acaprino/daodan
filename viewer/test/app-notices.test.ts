@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { accessFeedback, preferredBranch, preparation, repositoryContext, repositorySlug } from '../app/repository.ts';
 import { askReason } from '../app/engine.ts';
-import { buildStatus, linksNote, logItems, mapNotice, memoryKills, modulePhase, passAlert, passWord, phaseWords, serviceLine } from '../app/notices.ts';
+import { buildStatus, linksNote, logItems, mapNotice, memoryKills, modulePhase, passAlert, passWord, phaseWords, serviceLine, withinWords } from '../app/notices.ts';
 import { statusOf } from '../app/plan.ts';
 import type { RunEvent } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
@@ -22,6 +22,16 @@ test('execution shows the current Kiri phase and leaves out events from an earli
   const current = { ...phase, at: '2026-12-10T09:00:04Z', message: 'dependencies', data: { phase: 'dependencies' } };
   assert.equal(modulePhase(run('running', [old], { plan })), undefined);
   assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), 'Installazione delle dipendenze in Kiri');
+});
+
+test('the phase of an analyzer’s container says how many libraries it is at, and counts the one being installed as not done', () => {
+  const at = '2026-12-25T14:17:00Z', since = `Iniziata alle ${new Date(at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+  const title = 'Installazione delle librerie del progetto';
+  assert.deepEqual(withinWords({ phase: 'libraries', at, done: 0, total: 27 }), { title, percent: null, count: '27 librerie', since });  // all at once
+  assert.deepEqual(withinWords({ phase: 'libraries', at, done: 27, total: 27 }), { title, percent: 96, count: '27 di 27', since });  // one at a time
+  assert.deepEqual(withinWords({ phase: 'execute' }), { title: 'Ricerca delle chiamate nel codice', percent: null, count: '', since: '' });
+  assert.equal(withinWords({ phase: 'node-restore', at: 'never' }).title, 'Installazione delle dipendenze Node in Kiri');
+  assert.deepEqual([withinWords({ phase: 'new' }).title, withinWords({ phase: 'new', at: 'never' }).since], ['Lavoro nel container', '']);
 });
 
 test('a step that ran out of the container’s memory is said as it ends and stays said for that run, each once', () => {

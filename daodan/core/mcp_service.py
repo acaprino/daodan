@@ -390,12 +390,19 @@ class MapService:
 
     @staticmethod
     def _progress(recorded):
-        """The analysis's last `progress` event, so a client shows a percentage without reading every event."""
-        last = next((item for item in reversed(recorded) if item.get("kind") == "progress"), None)
-        if last is None:
-            return None
-        return {"at": last.get("at"), "step": last.get("step"), "analyzer": last.get("analyzer"),
-                **last.get("data", {}), "message": str(last.get("message", ""))[:MAX_MESSAGE]}
+        """The analysis's last count of a step (a `progress` event), so a client shows a percentage without reading every
+        event; `within`, what the action under way has said since of its own phase (`engine_pass._phases_said`)."""
+        within = None
+        for item in reversed(recorded):
+            data = item.get("data", {})
+            if item.get("kind") != "progress":
+                continue
+            if "within" in data:
+                within = within or {"at": item.get("at"), **data["within"]}
+                continue
+            return {"at": item.get("at"), "step": item.get("step"), "analyzer": item.get("analyzer"), **data,
+                    "message": str(item.get("message", ""))[:MAX_MESSAGE], **({"within": within} if within else {})}
+        return None
 
     def _engine(self, state, manifest, *, repair, run_commands=None, again=False):
         """The run's engine store, repaired when asked (`again`: also when its pass is over), its dynamic step running

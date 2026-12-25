@@ -1,0 +1,82 @@
+// Daodan's Linux machine in words: how it is, what the person can do with it now, and its containers with what each uses.
+import type { BadgeTone } from '@acaprino/sigrid/primitives';
+import { gigabytes } from './notices.ts';
+import type { Machine, MachineBox, MachineLog } from './server.ts';
+
+const STATE: Record<Machine['state'], { said: string; tone: BadgeTone | undefined }> = {
+  on: { said: 'Accesa', tone: 'success' }, off: { said: 'Spenta', tone: undefined }, starting: { said: 'In accensione', tone: 'info' },
+  stopping: { said: 'In spegnimento', tone: 'info' }, no_answer: { said: 'Non risponde', tone: 'warning' }, unavailable: { said: 'Non disponibile', tone: 'warning' },
+};
+// Its state in a word, and in a line who uses it.
+export function machineState(machine: Machine): { said: string; tone: BadgeTone | undefined; line: string } {
+  const { state, busy, analysis } = machine;
+  return { ...STATE[state], line: state === 'on' || state === 'no_answer'
+    ? analysis && busy ? 'La usa l’analisi in corso' : busy ? 'La usa un’altra operazione di Daodan' : 'Nessuna analisi la usa'
+    : state === 'off' ? 'Si accende da sola quando un’analisi ne ha bisogno' : '' };
+}
+
+// The one thing to do with it now. `off`: why it cannot be done; `asks`: an analysis stops with it, and the person says so first.
+export function machinePower(machine: Machine | null): { on: boolean; off: string; asks: boolean } {
+  const state = machine?.state, on = state === undefined || state === 'off' || state === 'starting' || state === 'unavailable';
+  const off = !machine ? 'Lettura dello stato della macchina…'
+    : state === 'unavailable' ? 'Su questo sistema la macchina non si accende a mano.'
+    : state === 'starting' || state === 'stopping' ? 'Aspetta che finisca.'
+    : machine.busy && !machine.analysis ? 'La usa un’altra operazione di Daodan: aspetta che finisca.'
+    : machine.busy && on ? 'L’analisi in corso la sta accendendo.' : '';
+  return { on, off, asks: !on && Boolean(machine?.analysis) };
+}
+
+export function machineFacts({ memory, disk }: Machine): { name: string; value: string }[] {
+  return [
+    ...(memory ? [{ name: 'Memoria', value: `${gigabytes(memory.used)} di ${gigabytes(memory.total)} GB` }] : []),
+    ...(disk ? [{ name: `Disco ${disk.drive}`, value: `${gigabytes(disk.used)} GB occupati dalla macchina, ${gigabytes(disk.free)} GB liberi` }] : []),
+  ];
+}
+
+// What a container is for: its phase, for one that runs a step (`role` «phase»), else its part in the run (`container.RUN_NAME`).
+const PHASE: Record<string, string> = {
+  prepare: 'Preparazione di strumenti e dipendenze', execute: 'Esecuzione dell’analisi', 'node-restore': 'Installazione delle dipendenze Node',
+  'node-generate': 'Script di installazione delle dipendenze', steps: 'Passi della CI', generate: 'Generazione del codice',
+};
+const ROLE: Record<string, string> = {
+  phase: 'Passo dell’analisi', proxy: 'Filtro della rete', pod: 'Rete dei servizi', dotenv: 'Lettura dei file .env', bkd: 'Costruzione delle immagini',
+  bctl: 'Costruzione delle immagini', svc: 'Servizio del progetto',
+};
+const RUNS: Record<string, string> = { running: 'In corso', exited: 'Terminato', created: 'In avvio', dead: 'Terminato' };
+export type BoxRow = MachineBox & { title: string; said: string; running: boolean; uses: string[] };
+const percent = (value: number) => `${value.toLocaleString('it-IT', { maximumFractionDigits: 1 })}%`;
+const pair = (value: string | undefined, first: string, second: string) => {
+  const [one, two] = (value ?? '').split(' / ');
+  return one && two ? `${one} ${first}, ${two} ${second}` : '';
+};
+// The containers, those that run first.
+export function machineBoxes(machine: Machine): BoxRow[] {
+  return (machine.containers ?? []).map((box): BoxRow => ({
+    ...box, title: (box.phase && PHASE[box.phase]) || ROLE[box.role] || 'Container', said: RUNS[box.state] ?? box.state, running: box.state === 'running',
+    uses: [typeof box.cpu === 'number' && `CPU ${percent(box.cpu)}`, box.memory_used && `Memoria ${box.memory_used.replace(' / ', ' di ')}`]
+      .filter(text => typeof text === 'string' && text !== '') as string[],
+  })).sort((one, other) => Number(other.running) - Number(one.running));
+}
+// All that is known of one, for its details. The CPU is counted as the engine does: 100% is a whole core.
+export const boxFacts = (box: BoxRow): { name: string; value: string; code?: boolean }[] => [
+  { name: 'Stato', value: box.said },
+  { name: 'CPU', value: typeof box.cpu === 'number' ? `${percent(box.cpu)} (100% è un core intero)` : '' },
+  { name: 'Memoria', value: box.memory_used?.replace(' / ', ' di ') ?? '' },
+  { name: 'Rete', value: pair(box.network, 'ricevuti', 'inviati') },
+  { name: 'Disco', value: pair(box.disk, 'letti', 'scritti') },
+  { name: 'Creato', value: box.since ? new Date(box.since).toLocaleString('it-IT') : '' },
+  { name: 'Immagine', value: box.image, code: true },
+  { name: 'Container', value: box.name, code: true },
+].filter(fact => fact.value !== '');
+
+// Why a container's lines are not shown; empty when they are.
+const HIDDEN: Record<Exclude<MachineLog['state'], 'shown'>, string> = {
+  private: 'Queste righe possono contenere valori privati: Daodan non le mostra mentre il container lavora.',
+  withheld: 'Il controllo dei segreti non è riuscito su queste righe: Daodan non le mostra.',
+  gone: 'Il container non c’è più, o l’analisi che l’ha creato è finita.',
+  no_answer: 'La macchina non ha risposto. Daodan ci riprova da solo.',
+};
+export function logWords(log: MachineLog): { why: string; text: string } {
+  if (log.state !== 'shown') return { why: HIDDEN[log.state], text: '' };
+  return log.text?.trim() ? { why: '', text: log.text } : { why: 'Il container non ha ancora scritto nulla.', text: '' };
+}

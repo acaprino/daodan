@@ -24,6 +24,7 @@ VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip", 
 VERSION_LETTERS = frozenset(string.ascii_letters + string.digits + "._+-")
 PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
+LIBRARIES_MARK = b"DAODAN-LIBRARIES "  # `<taken up> <all>`, from `indexers/python_prep.py`
 PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
 OUTCOMES = {None: "running", 0: "passed"}  # a test's marker: no code while it runs, then its exit code
 QUIT_EMPTY = ("pytest", "unittest")  # the runners whose code 5 says they ran no test (`quits_empty`)
@@ -390,6 +391,15 @@ def versions(log: str, number: int) -> dict:
     return {mark[1]: mark[2] for line in log.splitlines() if (mark := version_mark(line)) and mark[0] == number}
 
 
+def libraries_mark(line: bytes) -> tuple[int, int] | None:
+    """How many libraries of a preparation were taken up, and of how many (`LIBRARIES_MARK`)."""
+    counts = line.removeprefix(LIBRARIES_MARK).split() if line.startswith(LIBRARIES_MARK) else []
+    if len(counts) != 2 or not all(count.isdigit() and len(count) < 7 for count in counts):
+        return None
+    done, total = map(int, counts)
+    return (done, total) if done <= total else None
+
+
 class Progress:
     """Translate only Daodan's bounded status markers into `report(phase, **data)`: the phase and its data, no
     sentence (the words are the interface's, `viewer/app/notices.ts`). Raw container output stays in the run log."""
@@ -414,6 +424,8 @@ class Progress:
             if phase == "prepare":
                 if operation := PREPARATION.get(line):
                     self.report(operation)
+                elif counted := libraries_mark(line):
+                    self.report("libraries", done=counted[0], total=counted[1])
                 continue
             status = line.decode("ascii", errors="replace")
             if version := version_mark(status):

@@ -65,11 +65,13 @@ from daodan.core import app_view  # noqa: E402
 from daodan.core import commands  # noqa: E402
 from daodan.core import commit_changes  # noqa: E402
 from daodan.core import confinement  # noqa: E402
+from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
+from daodan.core import machine  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
@@ -92,6 +94,7 @@ DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the sta
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
 STALE_MAP = "the recorded map still has stale or incomplete records"  # `viewer/app/notices.ts` words this one
 FINAL = ("fresh", "partial", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
+STOPPED = "the person turned the Linux machine off"  # the cause of the step it ends
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
 APP_API_KEY_ENV = "DAODAN_APP_API_KEY"  # child-process memory variable carrying the App's configured remote key
@@ -186,6 +189,7 @@ class App:
         self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
+        self.machine = machine.Machine()  # Daodan's Linux machine, for its page
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._wake, self._version = threading.Condition(), 0  # wakes SSE listeners on state changes or shutdown
         self._catalog_rev = self._commands_rev = 0
@@ -761,6 +765,51 @@ class App:
         commands.choose(project, choices)
         self._start(service.index(run_id, run_commands="chosen" if enabled else "none", again=True)["engine"])
         return self.state({})
+
+    def machine_state(self, query: dict) -> dict:
+        """Daodan's Linux machine as it is now (`machine.Machine.read`), read when its page asks: never with the state,
+        which the stream reads all the time. `analysis`: whether it is the selected run's analysis that holds it."""
+        return {**self.machine.read(), "analysis": self._analysing()}
+
+    def machine_log(self, query: dict) -> dict:
+        return self.machine.log(str(query.get("name") or ""))
+
+    def machine_start(self, body: dict) -> dict:
+        try:
+            self.machine.start()
+        except container.Gap as gap:
+            raise ValueError(f"{gap.cause}: {gap.remedy}") from gap
+        return self.machine_state({})
+
+    def machine_stop(self, body: dict) -> dict:
+        """Turn the machine off. `analysis` true: the selected run's analysis, which works in it, is stopped first; its
+        run stays the selected one, so «Riprova» starts it again (`MapService.stop` would close the run)."""
+        if self._analysing():
+            if body.get("analysis") is not True:
+                raise ValueError(machine.BUSY)
+            ended = engine_pass.stop_pass(self._manifest(self.service, self.context), STOPPED)
+            if ended["state"] == "running":
+                raise ValueError(ended["reason"])
+            self._notify()
+        self.machine.stop(wait=machine.RELEASED)
+        return self.machine_state({})
+
+    @staticmethod
+    def _manifest(service: MapService, context: dict) -> Path:
+        run = service.root / "runs" / context["run_id"]
+        return resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+
+    def _analysing(self) -> bool:
+        """Whether the analysis of the selected run is running."""
+        with self._lock:
+            service, context = self.service, self.context
+        if service is None or context is None or not context.get("path"):
+            return False
+        try:
+            last = engine_pass.pass_state(self._manifest(service, context))
+        except (ValueError, OSError):
+            return False
+        return last is not None and last["state"] == "running"
 
     def foresee(self, body: dict) -> dict:
         """What each start lacks with the choices in view and not sent (`plan.foresee`): `choices` as `run` takes them,
@@ -2109,11 +2158,13 @@ class App:
                   "/api/app/project/object": self.project_object, "/api/app/project/records": self.project_records,
                   "/api/app/project/network": self.project_network,
                   "/api/app/engine/harnesses": self.engine_harnesses,
-                  "/api/app/dialogue": self.dialogue}
+                  "/api/app/dialogue": self.dialogue,
+                  "/api/app/machine": self.machine_state, "/api/app/machine/log": self.machine_log}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
                    "/api/app/dialogue": self.dialogue_reply, "/api/app/vault": self.open_vault,
                    "/api/app/run": self.run, "/api/app/foresee": self.foresee,
+                   "/api/app/machine/start": self.machine_start, "/api/app/machine/stop": self.machine_stop,
                    "/api/app/start-file/remove": lambda body: self.start_file(None, body),
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
@@ -2134,6 +2185,7 @@ class App:
         self._stop.set()
         self._notify()
         self.marks.close()
+        self.machine.close()
 
 
 def _held_input() -> int:

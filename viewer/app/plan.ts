@@ -6,7 +6,7 @@ import { STEPS } from '../pipeline/data.ts';
 import { gapDescription, number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
 import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
-import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
+import type { CommandKind, Plan, PlanAction, PlanStep, Policy, Within } from './server.ts';
 import { complete, ctx, isOpenedFile, pass, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
@@ -179,13 +179,13 @@ export function actionRow(action: PlanAction): ActionRow {
 }
 export const actionsOf = (s: Run, step: string): ActionRow[] => (planOf(s)?.actions ?? []).filter(action => action.step === step).map(actionRow);
 
-// The action under way, and how far it is where the run's progress is of its step.
-export function currentAction(s: Run): { action: ActionRow; done: number; total: number } | null {
+// The action under way, how far it is where the run's progress is of its step, and the phase it has opened (`within`).
+export function currentAction(s: Run): { action: ActionRow; done: number; total: number; within?: Within } | null {
   const running = planOf(s)?.actions.find(action => action.state === 'running');
   if (!running) return null;
   const progress = s.server?.run?.progress;
   if (!progress || progress.step !== running.step || !progress.total) return { action: actionRow(running), done: 0, total: 0 };
-  return { action: actionRow(running), done: progress.done, total: progress.total };
+  return { action: actionRow(running), done: progress.done, total: progress.total, ...(progress.within ? { within: progress.within } : {}) };
 }
 
 // What the run says it does not know: the plan's gaps, why a step or an action failed or cannot be done, the pass of the graph of the

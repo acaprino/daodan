@@ -218,6 +218,12 @@ RESOLV_CONF = "resolv.conf"
 PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
 
 
+def phase_listener():
+    """The public listener of the phases in course (`phase_reporting`), None without one: a reader of the status that
+    opens its own scope passes it on."""
+    return (PHASE_REPORT.get() or (None,))[0]
+
+
 @contextlib.contextmanager
 def phase_reporting(report, *, read_status=None, status_phases: tuple[str, ...] = ("execute",)):
     """Keep the internal status reader separate from the public progress listener."""
@@ -623,10 +629,24 @@ def distro_argv() -> tuple[str, ...]:
     return (wsl_program(), "-d", DISTRO, "--cd", "/", "--exec")
 
 
-def own_engine() -> Engine:
+def engine_lock(home: Path):
+    """The lock of the one operation the engine serves, None while another holds it. Closed, it is free again."""
+    lock = (home / "engine.lock").open("a+b")
+    try:
+        import msvcrt
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        lock.close()
+        return None
+    return lock
+
+
+def own_engine(kept: bool = False) -> Engine:
     """Daodan's Kiri, its daemon started for one operation in namespaces of its own (`DAEMON`): in its WSL 2
     distribution on Windows, or in isolated mount/PID/cgroup/UTS/IPC/network namespaces as root on Linux
-    (`kiri_linux.start`); a Gap where it cannot run."""
+    (`kiri_linux.start`); a Gap where it cannot run. `kept`, on Windows: a person turned the machine on by hand
+    (`machine.start`). It stays on with its lock free, so the next operation takes it over as it takes what an ended
+    run left, and `stop` ends nothing."""
     if os.name != "nt":
         if sys.platform == "linux":
             if getattr(os, "geteuid", lambda: -1)() != 0:
@@ -641,12 +661,8 @@ def own_engine() -> Engine:
     if free < ENGINE_DISK_MIN:
         raise Gap(f"{free / 2**20:.0f} MB free on the disk of {home}; Daodan's engine needs {ENGINE_DISK_MIN / 2**30:.0f} GB",
                   f"free space on {home.anchor or home}")
-    lock = (home / "engine.lock").open("a+b")
-    try:
-        import msvcrt
-        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-    except OSError:
-        lock.close()
+    lock = engine_lock(home)
+    if lock is None:
         raise Gap("Daodan's container engine is busy with another operation", "wait until it ends and retry")
     try:
         remove_after, pasta = ensure_distro(home)
@@ -686,6 +702,10 @@ def own_engine() -> Engine:
             except (OSError, subprocess.TimeoutExpired):
                 answer = None
             if answer is not None and answer.returncode == 0 and answer.stdout.strip() == b"linux":
+                if kept:
+                    log.close()
+                    lock.close()
+                    return Engine(engine.name, engine.argv)
                 return engine
             time.sleep(0.5)
     except BaseException:
@@ -1546,7 +1566,8 @@ def volume_registry() -> Path:
 
 
 def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images: list[str] = (),
-                   containers: list[str] = (), networks: list[str] = (), folders: list[str] = ()) -> None:
+                   containers: list[str] = (), networks: list[str] = (), folders: list[str] = (),
+                   phases: dict[str, dict] | None = None) -> None:
     from daodan.core import engine_pass
     entry.parent.mkdir(parents=True, exist_ok=True)
     partial = entry.with_suffix(".partial")
@@ -1556,7 +1577,8 @@ def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images:
                                    **({"images": list(images)} if images else {}),
                                    **({"containers": list(containers)} if containers else {}),
                                    **({"networks": list(networks)} if networks else {}),
-                                   **({"folders": list(folders)} if folders else {})}), encoding="utf-8")
+                                   **({"folders": list(folders)} if folders else {}),
+                                   **({"phases": phases} if phases else {})}), encoding="utf-8")
     os.replace(partial, entry)
 
 
@@ -1579,11 +1601,21 @@ def hold(kind: str, name: str) -> None:
         record_volumes(held[0], **held[1])
 
 
+def hold_phase(box: str, phase: str, private: bool) -> None:
+    """`hold` of the container of `phase`, with what the machine's page says of it (`machine.read`): the phase, and
+    whether its output is `private`, so not to be read before the phase ends and its check (`RunOutput`)."""
+    held = HELD.get()
+    if held is not None:
+        held[1].setdefault("phases", {})[box] = {"phase": phase, "private": private}
+    hold("containers", box)
+
+
 def forget_container(name: str) -> None:
     """A container already removed, so the run need not ask the daemon to remove it again."""
     held = HELD.get()
     if held is not None and name in held[1]["containers"]:
         held[1]["containers"].remove(name)
+        held[1].get("phases", {}).pop(name, None)
 
 
 def running(engine: Engine, token: str) -> tuple[Path, dict]:
@@ -1815,7 +1847,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     if report:
         report(name, None)
     try:
-        hold("containers", box)
+        # An exchange is a private driver's; a run with no check of its output (`RUN_OUTPUT`) says nothing of it.
+        hold_phase(box, name, private or active is None or exchange is not None)
         checked(cli(engine, *args, image, *command, **private_input), "create")
         if copy is not None:
             with (copy() if callable(copy) else copy.open("rb")) as handle:

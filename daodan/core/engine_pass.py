@@ -734,6 +734,21 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
         return _index_stage(spec, manifest, project_root, out)
 
 
+def _phases_said(spec: EngineSpec, manifest: Path):
+    """While an analyzer works in its container, each phase it opens is a `progress` event of the step, with `within`:
+    the phase and, where the phase counts something, how far it is. The stage is a process of its own, so it writes
+    the run's journal itself. Only Daodan's own markers are read (`module_runtime.Progress`), never the output."""
+    from daodan.core import container
+    from daodan.core.dynamic import module_runtime
+    from daodan.core.pipeline import events
+    bus = events.Bus(Path(manifest).with_name(events.JOURNAL))
+
+    def report(phase: str, **data) -> None:
+        bus.emit("progress", f"{spec.name}: {phase}", step=STEP, analyzer=spec.name, within={"phase": phase, **data})
+
+    return container.phase_reporting(module_runtime.Progress([], report))
+
+
 def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path | None) -> dict:
     from daodan.core import code_graph
     from daodan.core import premap
@@ -777,7 +792,8 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
             directory = tempfile.TemporaryDirectory(prefix=f"daodan-{spec.name}-", ignore_cleanup_errors=True)
             work = Path(stack.enter_context(directory))
             try:
-                result = strategy.index(Path(project_root), work, **options)
+                with _phases_said(spec, manifest):
+                    result = strategy.index(Path(project_root), work, **options)
             except (ValueError, OSError) as error:  # an adapter may decode its index before the graph reads it
                 return {"available": False, "engine": spec.name, "reason": str(error)}
         if not isinstance(result, dict) or not isinstance(result.get("indexer", {}), dict):
