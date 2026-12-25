@@ -1,0 +1,1332 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "cppitertools",
+  "modules": [
+    {
+      "name": "cppitertools",
+      "root": ".",
+      "tool": "cmake",
+      "manifest": "CMakeLists.txt",
+      "lockfile": null,
+      "build_tools": [
+        {
+          "tool": "cmake",
+          "manifest": "CMakeLists.txt",
+          "targets": [
+            "cppitertools",
+            "cppitertools::cppitertools"
+          ],
+          "declared_in": [
+            "CMakeLists.txt:2",
+            "CMakeLists.txt:9",
+            "CMakeLists.txt:10",
+            "cmake/dummy-config.cmake.in:5"
+          ]
+        },
+        {
+          "tool": "bazel",
+          "manifest": "MODULE.bazel",
+          "targets": [
+            "cppitertools"
+          ],
+          "declared_in": [
+            "MODULE.bazel:1",
+            "BUILD:1",
+            "WORKSPACE",
+            ".bazelversion:1"
+          ]
+        },
+        {
+          "tool": "conan",
+          "manifest": "conanfile.py",
+          "targets": [
+            "cppitertools"
+          ],
+          "declared_in": [
+            "conanfile.py:5",
+            "conanfile.py:6"
+          ]
+        }
+      ],
+      "targets": [
+        "cppitertools",
+        "cppitertools::cppitertools"
+      ],
+      "languages": [
+        "cpp",
+        "cmake",
+        "starlark",
+        "python",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "c++",
+          "version": "17",
+          "declared_in": "CMakeLists.txt:17"
+        },
+        {
+          "tool": "cmake",
+          "version": "3.12",
+          "declared_in": "CMakeLists.txt:1"
+        },
+        {
+          "tool": "bazel",
+          "version": "8.*",
+          "declared_in": ".bazelversion:1"
+        },
+        {
+          "tool": "conan",
+          "version": "2.x",
+          "declared_in": "conanfile.py:1"
+        },
+        {
+          "tool": "clang-format",
+          "version": null,
+          "declared_in": ".clang-format:2"
+        },
+        {
+          "tool": "clang",
+          "version": "5.0, 6.0, 7, 8, 9 (TravisCI matrix)",
+          "declared_in": ".travis.yml:22"
+        },
+        {
+          "tool": "gcc",
+          "version": "7, 8, 9 (TravisCI matrix)",
+          "declared_in": ".travis.yml:111"
+        }
+      ],
+      "technologies": [
+        "cplusplus",
+        "cmake",
+        "bazel",
+        "conan",
+        "python",
+        "bash",
+        "travisci",
+        "github",
+        "clang-format",
+        "boost",
+        "libc++"
+      ],
+      "runnable": false,
+      "description": "Header-only C++17 range-based for-loop iteration library in namespace iter (29 adaptors plus optional Boost.Optional zip_longest) packaged with CMake, Bazel Bzlmod, and Conan 2.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "cppitertools_tests",
+      "root": "test",
+      "tool": "cmake",
+      "manifest": "test/CMakeLists.txt",
+      "lockfile": null,
+      "build_tools": [
+        {
+          "tool": "cmake",
+          "manifest": "test/CMakeLists.txt",
+          "targets": [
+            "test_main",
+            "test_all",
+            "test_accumulate",
+            "test_batched",
+            "test_chain",
+            "test_chunked",
+            "test_combinations",
+            "test_combinations_with_replacement",
+            "test_compress",
+            "test_count",
+            "test_cycle",
+            "test_dropwhile",
+            "test_enumerate",
+            "test_filter",
+            "test_filterfalse",
+            "test_groupby",
+            "test_helpers",
+            "test_imap",
+            "test_iterator_wrapper",
+            "test_iteratoriterator",
+            "test_iterbase",
+            "test_mixed",
+            "test_permutations",
+            "test_powerset",
+            "test_product",
+            "test_range",
+            "test_repeat",
+            "test_reversed",
+            "test_slice",
+            "test_sliding_window",
+            "test_sorted",
+            "test_starmap",
+            "test_takewhile",
+            "test_unique_everseen",
+            "test_unique_justseen",
+            "test_zip",
+            "test_zip_longest"
+          ],
+          "declared_in": [
+            "test/CMakeLists.txt:9",
+            "test/CMakeLists.txt:28",
+            "test/CMakeLists.txt:32",
+            "test/CMakeLists.txt:35"
+          ]
+        },
+        {
+          "tool": "bazel",
+          "manifest": "test/BUILD",
+          "targets": [
+            "test_main",
+            "test_accumulate",
+            "test_batched",
+            "test_chain",
+            "test_chunked",
+            "test_combinations",
+            "test_combinations_with_replacement",
+            "test_compress",
+            "test_count",
+            "test_cycle",
+            "test_dropwhile",
+            "test_enumerate",
+            "test_filter",
+            "test_filterfalse",
+            "test_groupby",
+            "test_helpers",
+            "test_imap",
+            "test_iterator_wrapper",
+            "test_iteratoriterator",
+            "test_iterbase",
+            "test_mixed",
+            "test_permutations",
+            "test_powerset",
+            "test_product",
+            "test_range",
+            "test_repeat",
+            "test_reversed",
+            "test_slice",
+            "test_sliding_window",
+            "test_sorted",
+            "test_starmap",
+            "test_takewhile",
+            "test_unique_everseen",
+            "test_unique_justseen",
+            "test_zip"
+          ],
+          "declared_in": [
+            "test/BUILD:1",
+            "test/BUILD:42",
+            "test/BUILD:49",
+            "test/make_tests.bzl:3"
+          ]
+        },
+        {
+          "tool": "scons",
+          "manifest": "test/SConstruct",
+          "targets": [
+            "test_all",
+            "test_accumulate",
+            "test_batched",
+            "test_chain",
+            "test_chunked",
+            "test_combinations",
+            "test_combinations_with_replacement",
+            "test_compress",
+            "test_count",
+            "test_cycle",
+            "test_dropwhile",
+            "test_enumerate",
+            "test_filter",
+            "test_filterfalse",
+            "test_groupby",
+            "test_helpers",
+            "test_imap",
+            "test_iterator_wrapper",
+            "test_iteratoriterator",
+            "test_iterbase",
+            "test_mixed",
+            "test_permutations",
+            "test_powerset",
+            "test_product",
+            "test_range",
+            "test_repeat",
+            "test_reversed",
+            "test_slice",
+            "test_sliding_window",
+            "test_sorted",
+            "test_starmap",
+            "test_takewhile",
+            "test_unique_everseen",
+            "test_unique_justseen",
+            "test_zip",
+            "test_zip_longest"
+          ],
+          "declared_in": [
+            "test/SConstruct:3",
+            "test/SConstruct:72",
+            "test/SConstruct:80",
+            "test/SConstruct:82"
+          ]
+        }
+      ],
+      "targets": [
+        "test_main",
+        "test_all",
+        "test_accumulate",
+        "test_batched",
+        "test_chain",
+        "test_chunked",
+        "test_combinations",
+        "test_combinations_with_replacement",
+        "test_compress",
+        "test_count",
+        "test_cycle",
+        "test_dropwhile",
+        "test_enumerate",
+        "test_filter",
+        "test_filterfalse",
+        "test_groupby",
+        "test_helpers",
+        "test_imap",
+        "test_iterator_wrapper",
+        "test_iteratoriterator",
+        "test_iterbase",
+        "test_mixed",
+        "test_permutations",
+        "test_powerset",
+        "test_product",
+        "test_range",
+        "test_repeat",
+        "test_reversed",
+        "test_slice",
+        "test_sliding_window",
+        "test_sorted",
+        "test_starmap",
+        "test_takewhile",
+        "test_unique_everseen",
+        "test_unique_justseen",
+        "test_zip",
+        "test_zip_longest"
+      ],
+      "languages": [
+        "cpp",
+        "cmake",
+        "starlark",
+        "python",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "c++",
+          "version": "17",
+          "declared_in": "test/CMakeLists.txt:10"
+        },
+        {
+          "tool": "cmake",
+          "version": "3.8",
+          "declared_in": "test/CMakeLists.txt:8"
+        },
+        {
+          "tool": "bazel",
+          "version": "8.*",
+          "declared_in": ".bazelversion:1"
+        },
+        {
+          "tool": "scons",
+          "version": null,
+          "declared_in": ".travis.yml:20"
+        },
+        {
+          "tool": "valgrind",
+          "version": null,
+          "declared_in": ".travis.yml:138"
+        },
+        {
+          "tool": "ninja",
+          "version": null,
+          "declared_in": "test/CMakeLists.txt:5"
+        },
+        {
+          "tool": "msvc",
+          "version": null,
+          "declared_in": "test/CMakeLists.txt:4"
+        }
+      ],
+      "technologies": [
+        "cplusplus",
+        "cmake",
+        "bazel",
+        "scons",
+        "catch2",
+        "boost",
+        "valgrind",
+        "addresssanitizer",
+        "undefinedbehaviorsanitizer",
+        "ninja",
+        "msvc",
+        "clang",
+        "gcc",
+        "libc++"
+      ],
+      "test": {
+        "command": "./test_all",
+        "declared_in": ".travis.yml:137",
+        "runner": "catch2",
+        "source": "ci",
+        "also": [
+          "bazel test //test:all",
+          "valgrind ./test_all"
+        ]
+      },
+      "runnable": false,
+      "description": "Catch2 unit test suite (473 TEST_CASEs across 35 suites) built independently with CMake (requiring Boost 1.60.0), Bazel (34 ASan/UBSan cc_test targets omitting zip_longest), or SCons (34-35 targets, run by TravisCI).",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "cppitertools_examples",
+      "root": "examples",
+      "tool": "cmake",
+      "manifest": "examples/CMakeLists.txt",
+      "lockfile": null,
+      "build_tools": [
+        {
+          "tool": "cmake",
+          "manifest": "examples/CMakeLists.txt",
+          "targets": [
+            "accumulate_examples",
+            "batched_examples",
+            "chain_examples",
+            "chunked_examples",
+            "combinatoric_examples",
+            "compress_examples",
+            "count_examples",
+            "cycle_examples",
+            "dropwhile_examples",
+            "enumerate_examples",
+            "filter_examples",
+            "filterfalse_examples",
+            "groupby_examples",
+            "imap_examples",
+            "mixed_examples",
+            "range_examples",
+            "repeat_examples",
+            "reversed_examples",
+            "slice_examples",
+            "sliding_window_examples",
+            "sorted_examples",
+            "starmap_examples",
+            "takewhile_examples",
+            "unique_everseen_examples",
+            "unique_justseen_examples",
+            "zip_examples",
+            "zip_longest_examples"
+          ],
+          "declared_in": [
+            "examples/CMakeLists.txt:9",
+            "examples/CMakeLists.txt:16",
+            "examples/CMakeLists.txt:21"
+          ]
+        },
+        {
+          "tool": "scons",
+          "manifest": "examples/SConstruct",
+          "targets": [
+            "accumulate_examples",
+            "batched_examples",
+            "chain_examples",
+            "chunked_examples",
+            "combinatoric_examples",
+            "compress_examples",
+            "count_examples",
+            "cycle_examples",
+            "dropwhile_examples",
+            "enumerate_examples",
+            "filter_examples",
+            "filterfalse_examples",
+            "groupby_examples",
+            "imap_examples",
+            "range_examples",
+            "repeat_examples",
+            "reversed_examples",
+            "slice_examples",
+            "sliding_window_examples",
+            "sorted_examples",
+            "starmap_examples",
+            "takewhile_examples",
+            "unique_everseen_examples",
+            "unique_justseen_examples",
+            "zip_examples",
+            "zip_longest_examples",
+            "mixed_examples"
+          ],
+          "declared_in": [
+            "examples/SConstruct:3",
+            "examples/SConstruct:44",
+            "examples/SConstruct:49"
+          ]
+        }
+      ],
+      "targets": [
+        "accumulate_examples",
+        "batched_examples",
+        "chain_examples",
+        "chunked_examples",
+        "combinatoric_examples",
+        "compress_examples",
+        "count_examples",
+        "cycle_examples",
+        "dropwhile_examples",
+        "enumerate_examples",
+        "filter_examples",
+        "filterfalse_examples",
+        "groupby_examples",
+        "imap_examples",
+        "mixed_examples",
+        "range_examples",
+        "repeat_examples",
+        "reversed_examples",
+        "slice_examples",
+        "sliding_window_examples",
+        "sorted_examples",
+        "starmap_examples",
+        "takewhile_examples",
+        "unique_everseen_examples",
+        "unique_justseen_examples",
+        "zip_examples",
+        "zip_longest_examples"
+      ],
+      "languages": [
+        "cpp",
+        "cmake",
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "c++",
+          "version": "17",
+          "declared_in": "examples/CMakeLists.txt:10"
+        },
+        {
+          "tool": "cmake",
+          "version": "3.8",
+          "declared_in": "examples/CMakeLists.txt:8"
+        },
+        {
+          "tool": "scons",
+          "version": null,
+          "declared_in": "examples/SConstruct:3"
+        },
+        {
+          "tool": "ninja",
+          "version": null,
+          "declared_in": "examples/CMakeLists.txt:5"
+        },
+        {
+          "tool": "msvc",
+          "version": null,
+          "declared_in": "examples/CMakeLists.txt:4"
+        }
+      ],
+      "technologies": [
+        "cplusplus",
+        "cmake",
+        "scons",
+        "boost",
+        "ninja",
+        "msvc"
+      ],
+      "runnable": false,
+      "description": "27 standalone C++17 example programs demonstrating every cppitertools adaptor (plus unused examples/samples.hpp), built with standalone CMake or SCons.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "cppitertools_tests",
+      "to": "cppitertools",
+      "kind": "dependency",
+      "declared_in": "test/make_tests.bzl:7",
+      "via": "Bazel deps //:cppitertools (also CMake include_directories(..) at test/CMakeLists.txt:14 and SCons CPPPATH='..' at test/SConstruct:8)"
+    },
+    {
+      "from": "cppitertools_tests",
+      "to": "cppitertools",
+      "kind": "tests",
+      "declared_in": "test/BUILD:49",
+      "via": "35 Catch2 test suites verifying all 29 public headers and 3 internal headers under cppitertools/"
+    },
+    {
+      "from": "cppitertools_examples",
+      "to": "cppitertools",
+      "kind": "dependency",
+      "declared_in": "examples/CMakeLists.txt:13",
+      "via": "CMake include_directories(..) and SCons CPPPATH='..' (examples/SConstruct:9) compiling 27 *_examples.cpp executables"
+    },
+    {
+      "from": "cppitertools",
+      "to": "cppitertools_tests",
+      "kind": "workspace-member",
+      "declared_in": "MODULE.bazel:1",
+      "via": "Bazel Bzlmod root module encompassing the //test package (test/BUILD), invoked from root via bazel test //test:all"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "conanfile.py:9",
+        "SECURITY.md:11",
+        "test/download_catch.sh:2"
+      ],
+      "used_by": [
+        "test/download_catch.sh:2"
+      ]
+    },
+    {
+      "registry": "travisci",
+      "type": "servizio o API",
+      "declared_in": [
+        ".travis.yml:1",
+        "README.md:14"
+      ],
+      "used_by": [
+        ".travis.yml:1"
+      ]
+    },
+    {
+      "name": "Launchpad Librarian",
+      "type": "servizio o API",
+      "declared_in": [
+        ".install-libcxx-travis.sh:2",
+        ".install-libcxx-travis.sh:4",
+        ".install-libcxx-travis.sh:6",
+        ".install-libcxx-travis.sh:8",
+        ".install-libcxx-travis.sh:10"
+      ],
+      "used_by": [
+        ".install-libcxx-travis.sh:2",
+        ".install-libcxx-travis.sh:4",
+        ".install-libcxx-travis.sh:6",
+        ".install-libcxx-travis.sh:8",
+        ".install-libcxx-travis.sh:10"
+      ]
+    },
+    {
+      "name": "LLVM and Ubuntu APT repositories",
+      "type": "servizio o API",
+      "declared_in": [
+        ".travis.yml:11",
+        ".travis.yml:12",
+        ".travis.yml:87",
+        ".travis.yml:88"
+      ],
+      "used_by": [
+        ".travis.yml:10",
+        ".travis.yml:87"
+      ]
+    }
+  ],
+  "entry_points": {
+    "public_api": [
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/itertools.hpp",
+        "at": "cppitertools/itertools.hpp:1",
+        "how": "umbrella header including all 28 stdlib-only tools (deliberately excluding zip_longest.hpp)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/accumulate.hpp::accumulate",
+        "at": "cppitertools/accumulate.hpp:20",
+        "how": "pipeable running reduction adaptor (default std::plus<>)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/batched.hpp::batched",
+        "at": "cppitertools/batched.hpp:23",
+        "how": "pipeable adaptor splitting an iterable into N nearly equal batches"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/chain.hpp::chain",
+        "at": "cppitertools/chain.hpp:346",
+        "how": "ChainMaker callable providing iter::chain(...) and pipeable iter::chain.from_iterable(...)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/chunked.hpp::chunked",
+        "at": "cppitertools/chunked.hpp:23",
+        "how": "pipeable fixed-size chunking adaptor"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/combinations.hpp::combinations",
+        "at": "cppitertools/combinations.hpp:18",
+        "how": "pipeable k-combinations adaptor without replacement"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/combinations_with_replacement.hpp::combinations_with_replacement",
+        "at": "cppitertools/combinations_with_replacement.hpp:18",
+        "how": "pipeable k-combinations adaptor with replacement"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/compress.hpp::compress",
+        "at": "cppitertools/compress.hpp:17",
+        "how": "selector-masked filtering function template"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/count.hpp::count",
+        "at": "cppitertools/count.hpp:10",
+        "how": "unbounded arithmetic counter delegating to iter::range"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/cycle.hpp::cycle",
+        "at": "cppitertools/cycle.hpp:18",
+        "how": "pipeable infinite cyclic repeater over a forward iterable"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/dropwhile.hpp::dropwhile",
+        "at": "cppitertools/dropwhile.hpp:19",
+        "how": "pipeable adaptor dropping leading elements matching a predicate"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/enumerate.hpp::enumerate",
+        "at": "cppitertools/enumerate.hpp:36",
+        "how": "pipeable indexed iteration adaptor yielding structured-binding-compatible EnumIterYield pairs"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/filter.hpp::filter",
+        "at": "cppitertools/filter.hpp:27",
+        "how": "pipeable predicate filtering adaptor (defaults to truthiness BoolTester)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/filterfalse.hpp::filterfalse",
+        "at": "cppitertools/filterfalse.hpp:41",
+        "how": "pipeable negated predicate filtering adaptor delegating to Filtered"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/groupby.hpp::groupby",
+        "at": "cppitertools/groupby.hpp:23",
+        "how": "pipeable consecutive-key grouping adaptor"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/imap.hpp::imap",
+        "at": "cppitertools/imap.hpp:25",
+        "how": "pipeable elementwise mapping adaptor over one or more sequences (delegates to starmap + zip)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/permutations.hpp::permutations",
+        "at": "cppitertools/permutations.hpp:20",
+        "how": "pipeable permutation generator using std::next_permutation over element iterators"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/powerset.hpp::powerset",
+        "at": "cppitertools/powerset.hpp:21",
+        "how": "pipeable all-subsets generator delegating to combinations"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/product.hpp::product",
+        "at": "cppitertools/product.hpp:193",
+        "how": "Cartesian product function templates (variadic, zero-arg, and template-repeated product<N>)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/range.hpp::range",
+        "at": "cppitertools/range.hpp:18",
+        "how": "constexpr numeric range generator supporting integral and floating-point types, indexing, and size()"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/repeat.hpp::repeat",
+        "at": "cppitertools/repeat.hpp:15",
+        "how": "counted and infinite single-element repetition function templates"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/reversed.hpp::reversed",
+        "at": "cppitertools/reversed.hpp:48",
+        "how": "pipeable reverse iteration adaptor using std::rbegin/std::rend"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/slice.hpp::slice",
+        "at": "cppitertools/slice.hpp:175",
+        "how": "pipeable [start, stop, step) subrange adaptor"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/sliding_window.hpp::sliding_window",
+        "at": "cppitertools/sliding_window.hpp:19",
+        "how": "pipeable fixed-width moving window adaptor backed by a deque of iterators"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/sorted.hpp::sorted",
+        "at": "cppitertools/sorted.hpp:18",
+        "how": "pipeable non-mutating sorted-order view over element iterators"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/starmap.hpp::starmap",
+        "at": "cppitertools/starmap.hpp:255",
+        "how": "pipeable tuple-unpacking mapping adaptor supporting both containers and heterogeneous tuples of tuples"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/takewhile.hpp::takewhile",
+        "at": "cppitertools/takewhile.hpp:19",
+        "how": "pipeable prefix adaptor yielding elements while predicate holds"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/unique_everseen.hpp::unique_everseen",
+        "at": "cppitertools/unique_everseen.hpp:48",
+        "how": "pipeable global deduplication adaptor backed by std::unordered_set"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/unique_justseen.hpp::unique_justseen",
+        "at": "cppitertools/unique_justseen.hpp:28",
+        "how": "pipeable consecutive-duplicate filter delegating to imap and groupby"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/zip.hpp::zip",
+        "at": "cppitertools/zip.hpp:22",
+        "how": "parallel shortest-length zipping function template"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "cppitertools/zip_longest.hpp::zip_longest",
+        "at": "cppitertools/zip_longest.hpp:23",
+        "how": "parallel longest-length zipping function template yielding boost::optional tuples (excluded from itertools.hpp)"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "CMakeLists.txt",
+        "at": "CMakeLists.txt:10",
+        "how": "exported CMake INTERFACE target cppitertools::cppitertools requiring cxx_std_17"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "BUILD",
+        "at": "BUILD:1",
+        "how": "public Bazel cc_library target //:cppitertools"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": "conanfile.py::CppIterTools",
+        "at": "conanfile.py:5",
+        "how": "Conan 2 header-only package recipe (name='cppitertools', version='3.0')"
+      }
+    ],
+    "main": [
+      {
+        "module": "cppitertools_tests",
+        "symbol": "test/test_main.cpp",
+        "at": "test/test_main.cpp:1",
+        "how": "Catch2 CATCH_CONFIG_MAIN test runner entry point linked into test_all and every individual test_* binary"
+      },
+      {
+        "module": "cppitertools_tests",
+        "symbol": "test/download_catch.sh",
+        "at": "test/download_catch.sh:1",
+        "how": "POSIX shell script downloading Catch2 v2.13.10 catch.hpp into test/"
+      },
+      {
+        "module": "cppitertools",
+        "symbol": ".install-libcxx-travis.sh",
+        "at": ".install-libcxx-travis.sh:1",
+        "how": "TravisCI shell script installing five libc++/libc++abi 6.0-2 .deb packages from Launchpad Librarian"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/accumulate_examples.cpp::main",
+        "at": "examples/accumulate_examples.cpp:7",
+        "how": "standalone accumulate example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/batched_examples.cpp::main",
+        "at": "examples/batched_examples.cpp:6",
+        "how": "standalone batched example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/chain_examples.cpp::main",
+        "at": "examples/chain_examples.cpp:9",
+        "how": "standalone chain example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/chunked_examples.cpp::main",
+        "at": "examples/chunked_examples.cpp:6",
+        "how": "standalone chunked example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/combinatoric_examples.cpp::main",
+        "at": "examples/combinatoric_examples.cpp:11",
+        "how": "standalone combinatorics example binary covering combinations, combinations_with_replacement, permutations, product, and powerset"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/compress_examples.cpp::main",
+        "at": "examples/compress_examples.cpp:16",
+        "how": "standalone compress example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/count_examples.cpp::main",
+        "at": "examples/count_examples.cpp:5",
+        "how": "standalone count example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/cycle_examples.cpp::main",
+        "at": "examples/cycle_examples.cpp:7",
+        "how": "standalone cycle example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/dropwhile_examples.cpp::main",
+        "at": "examples/dropwhile_examples.cpp:7",
+        "how": "standalone dropwhile example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/enumerate_examples.cpp::main",
+        "at": "examples/enumerate_examples.cpp:9",
+        "how": "standalone enumerate example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/filter_examples.cpp::main",
+        "at": "examples/filter_examples.cpp:24",
+        "how": "standalone filter example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/filterfalse_examples.cpp::main",
+        "at": "examples/filterfalse_examples.cpp:11",
+        "how": "standalone filterfalse example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/groupby_examples.cpp::main",
+        "at": "examples/groupby_examples.cpp:8",
+        "how": "standalone groupby example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/imap_examples.cpp::main",
+        "at": "examples/imap_examples.cpp:6",
+        "how": "standalone imap example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/mixed_examples.cpp::main",
+        "at": "examples/mixed_examples.cpp:19",
+        "how": "standalone mixed composition example binary (includes zip_longest.hpp -> boost::optional)"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/range_examples.cpp::main",
+        "at": "examples/range_examples.cpp:5",
+        "how": "standalone range example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/repeat_examples.cpp::main",
+        "at": "examples/repeat_examples.cpp:5",
+        "how": "standalone repeat example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/reversed_examples.cpp::main",
+        "at": "examples/reversed_examples.cpp:7",
+        "how": "standalone reversed example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/slice_examples.cpp::main",
+        "at": "examples/slice_examples.cpp:9",
+        "how": "standalone slice example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/sliding_window_examples.cpp::main",
+        "at": "examples/sliding_window_examples.cpp:6",
+        "how": "standalone sliding_window example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/sorted_examples.cpp::main",
+        "at": "examples/sorted_examples.cpp:8",
+        "how": "standalone sorted example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/starmap_examples.cpp::main",
+        "at": "examples/starmap_examples.cpp:22",
+        "how": "standalone starmap example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/takewhile_examples.cpp::main",
+        "at": "examples/takewhile_examples.cpp:6",
+        "how": "standalone takewhile example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/unique_everseen_examples.cpp::main",
+        "at": "examples/unique_everseen_examples.cpp:6",
+        "how": "standalone unique_everseen example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/unique_justseen_examples.cpp::main",
+        "at": "examples/unique_justseen_examples.cpp:6",
+        "how": "standalone unique_justseen example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/zip_examples.cpp::main",
+        "at": "examples/zip_examples.cpp:7",
+        "how": "standalone zip example binary"
+      },
+      {
+        "module": "cppitertools_examples",
+        "symbol": "examples/zip_longest_examples.cpp::main",
+        "at": "examples/zip_longest_examples.cpp:20",
+        "how": "standalone zip_longest example binary (requires boost::optional)"
+      }
+    ],
+    "test": [
+      {
+        "module": "cppitertools_tests",
+        "at": "test/SConstruct:82",
+        "symbol": "test/test_main.cpp",
+        "runner": "catch2",
+        "name": "test_all (SCons)",
+        "how": "SCons builds 34-35 individual test_* executables plus combined test_all binary run by .travis.yml:137-138"
+      },
+      {
+        "module": "cppitertools_tests",
+        "at": "test/BUILD:49",
+        "symbol": "test/test_main.cpp",
+        "runner": "bazel",
+        "name": "//test:all (Bazel)",
+        "how": "Bazel itertools_tests macro defines 34 cc_test targets (omitting test_zip_longest) linked with ASan/UBSan test_main"
+      },
+      {
+        "module": "cppitertools_tests",
+        "at": "test/CMakeLists.txt:35",
+        "symbol": "test/test_main.cpp",
+        "runner": "catch2",
+        "name": "test_all (CMake)",
+        "how": "Standalone CMake builds 35 test_* executables plus test_all without CTest enable_testing()/add_test()"
+      }
+    ],
+    "workflow": [
+      {
+        "module": null,
+        "at": ".travis.yml:1",
+        "name": "TravisCI Linux compiler matrix",
+        "triggers": [
+          "push",
+          "pull_request"
+        ],
+        "how": "8-job Ubuntu Xenial matrix (clang++-5.0..9 with libc++ and g++-7..9) running scons, ./test_all, and valgrind ./test_all"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "test/download_catch.sh:2",
+      "to": "github",
+      "what": "downloads Catch2 v2.13.10 single-header catch.hpp from GitHub Releases via wget -c"
+    },
+    {
+      "caller": ".install-libcxx-travis.sh:2",
+      "to": "Launchpad Librarian",
+      "what": "downloads five libc++ and libc++abi 6.0-2 .deb archives via HTTP wget -c (lines 2, 4, 6, 8, 10)"
+    },
+    {
+      "caller": ".travis.yml:87",
+      "to": "LLVM and Ubuntu APT repositories",
+      "what": "installs Clang 5.0-9, GCC 7-9, Valgrind, and SCons from ubuntu-toolchain-r-test, llvm-toolchain-xenial*, and apt.llvm.org"
+    },
+    {
+      "caller": ".travis.yml:134",
+      "to": "travisci",
+      "what": "executes the 8-compiler Linux test matrix (scons, ./test_all, valgrind ./test_all)"
+    }
+  ],
+  "stores": {
+    "files/install-prefix": {
+      "node_type": "filesystem",
+      "kind": "install prefix or Conan package directory receiving cppitertools/ headers under include/ and exported CMake config/version files under share/cppitertools/",
+      "declared_in": [
+        "CMakeLists.txt:5",
+        "CMakeLists.txt:6",
+        "conanfile.py:38"
+      ],
+      "writes": [
+        "CMakeLists.txt:20",
+        "CMakeLists.txt:24",
+        "CMakeLists.txt:27",
+        "CMakeLists.txt:31",
+        "CMakeLists.txt:35",
+        "CMakeLists.txt:40",
+        "conanfile.py:40"
+      ],
+      "reads": []
+    },
+    "files/catch-header": {
+      "node_type": "filesystem",
+      "kind": "uncommitted single-header Catch2 v2.13.10 file test/catch.hpp (gitignored at test/.gitignore:8), downloaded by test/download_catch.sh and compiled by all three test build systems",
+      "declared_in": [
+        "test/.gitignore:8",
+        "test/download_catch.sh:2"
+      ],
+      "writes": [
+        "test/download_catch.sh:2"
+      ],
+      "reads": [
+        "test/test_main.cpp:2",
+        "test/BUILD:44",
+        "test/make_tests.bzl:5",
+        "test/CMakeLists.txt:21",
+        "test/SConstruct:66"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "cppitertools_INSTALL_INCLUDE_DIR",
+      "kind": "CMake cache string",
+      "value": "include",
+      "declared_in": [
+        "CMakeLists.txt:5"
+      ],
+      "reads": [
+        "CMakeLists.txt:14",
+        "CMakeLists.txt:33"
+      ]
+    },
+    {
+      "key": "cppitertools_INSTALL_CMAKE_DIR",
+      "kind": "CMake cache string",
+      "value": "share",
+      "declared_in": [
+        "CMakeLists.txt:6"
+      ],
+      "reads": [
+        "CMakeLists.txt:39",
+        "CMakeLists.txt:42"
+      ]
+    },
+    {
+      "key": "CMAKE_CXX_STANDARD",
+      "kind": "CMake C++ standard setting",
+      "value": 17,
+      "declared_in": [
+        "test/CMakeLists.txt:10",
+        "examples/CMakeLists.txt:10"
+      ],
+      "reads": []
+    },
+    {
+      "key": "Boost_INCLUDE_DIRS",
+      "kind": "CMake find_package(Boost 1.60.0 REQUIRED) output variable",
+      "declared_in": [
+        "test/CMakeLists.txt:12"
+      ],
+      "reads": [
+        "test/CMakeLists.txt:15"
+      ]
+    },
+    {
+      "key": "SANITIZE",
+      "kind": "Bazel Starlark sanitizer flag constant",
+      "value": "-fsanitize=address,undefined",
+      "declared_in": [
+        "test/BUILD:40"
+      ],
+      "reads": [
+        "test/BUILD:45",
+        "test/BUILD:46"
+      ]
+    },
+    {
+      "key": "NO_GCC_FRIEND_ERROR",
+      "kind": "compile-time GCC bug 87651 workaround macro",
+      "declared_in": [
+        "cppitertools/internal/iterbase.hpp:22",
+        "cppitertools/internal/iterbase.hpp:24"
+      ],
+      "reads": [
+        "cppitertools/zip.hpp:45",
+        "cppitertools/zip_longest.hpp:52",
+        "cppitertools/product.hpp:83"
+      ]
+    },
+    {
+      "key": "CATCH_CONFIG_MAIN",
+      "kind": "Catch2 main() generation macro",
+      "declared_in": [
+        "test/test_main.cpp:1"
+      ],
+      "reads": [
+        "test/test_main.cpp:2"
+      ]
+    },
+    {
+      "key": "DEFINE_BASIC_ITERABLE_COPY_CTOR",
+      "kind": "test helper conditional compilation macro",
+      "declared_in": [
+        "test/test_product.cpp:3"
+      ],
+      "reads": [
+        "test/helpers.hpp:130"
+      ]
+    },
+    {
+      "key": "DEFINE_BASIC_ITERABLE_CONST_BEGIN_AND_END",
+      "kind": "test helper conditional compilation macro",
+      "declared_in": [
+        "test/test_product.cpp:4"
+      ],
+      "reads": [
+        "test/helpers.hpp:192"
+      ]
+    },
+    {
+      "key": "DECLARE_REVERSE_ITERATOR",
+      "kind": "test helper conditional compilation macro",
+      "declared_in": [
+        "test/test_reversed.cpp:10"
+      ],
+      "reads": [
+        "test/helpers.hpp:202"
+      ]
+    },
+    {
+      "key": "CHAR_RANGE_DEFAULT_CONSTRUCTIBLE",
+      "kind": "test helper conditional compilation macro",
+      "declared_in": [
+        "test/test_combinations_with_replacement.cpp:7",
+        "test/test_powerset.cpp:3"
+      ],
+      "reads": [
+        "test/helpers.hpp:304",
+        "test/helpers.hpp:342"
+      ]
+    },
+    {
+      "key": "DEFINE_DEFAULT_ITERATOR_CTOR",
+      "kind": "unused test helper conditional compilation macro",
+      "declared_in": [],
+      "reads": [
+        "test/helpers.hpp:166"
+      ]
+    },
+    {
+      "key": "CXX",
+      "kind": "C++ compiler environment variable",
+      "declared_in": [
+        ".travis.yml:136",
+        "test/CMakeLists.txt:4",
+        "examples/CMakeLists.txt:4"
+      ],
+      "reads": [
+        "test/SConstruct:15",
+        "test/SConstruct:19",
+        "CMakeLists.txt:2",
+        "test/CMakeLists.txt:9",
+        "examples/CMakeLists.txt:9"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "terminal type environment variable required by SCons scripts",
+      "declared_in": [],
+      "reads": [
+        "test/SConstruct:12",
+        "examples/SConstruct:13"
+      ]
+    },
+    {
+      "key": "COMPILER",
+      "kind": "TravisCI matrix compiler environment variable",
+      "declared_in": [
+        ".travis.yml:22",
+        ".travis.yml:40",
+        ".travis.yml:58",
+        ".travis.yml:76",
+        ".travis.yml:98",
+        ".travis.yml:111",
+        ".travis.yml:121",
+        ".travis.yml:131"
+      ],
+      "reads": [
+        ".travis.yml:135",
+        ".travis.yml:136"
+      ]
+    },
+    {
+      "key": "USE_LIBCXX",
+      "kind": "TravisCI matrix flag triggering libc++ .deb installation",
+      "declared_in": [
+        ".travis.yml:23",
+        ".travis.yml:41",
+        ".travis.yml:59",
+        ".travis.yml:77",
+        ".travis.yml:99"
+      ],
+      "reads": [
+        ".travis.yml:142"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Manifest versions disagree across the three root build/packaging definitions.",
+      "why": "CMakeLists.txt:2 sets VERSION 2.0, conanfile.py:7 sets version = '3.0', and MODULE.bazel declares no version."
+    },
+    {
+      "what": "AppVeyor CI configuration referenced by README.md:15 is absent from the repository.",
+      "why": "README.md:15 shows an AppVeyor build status badge for MSVC 2017 and MSVC 2019, but no appveyor.yml exists in this checkout."
+    },
+    {
+      "what": "Optional Boost.Optional dependency in cppitertools/zip_longest.hpp:7 is handled inconsistently across build systems.",
+      "why": "Root CMakeLists.txt, BUILD, MODULE.bazel, and conanfile.py declare no Boost dependency; test/CMakeLists.txt:12 requires Boost >= 1.60.0; test/BUILD omits zip_longest altogether; SCons probes boost/optional.hpp conditionally; examples/CMakeLists.txt does not search for Boost yet globs zip_longest_examples.cpp and mixed_examples.cpp."
+    },
+    {
+      "what": "examples/samples.hpp and DEFINE_DEFAULT_ITERATOR_CTOR (test/helpers.hpp:166) are unused.",
+      "why": "No file in the repository includes examples/samples.hpp or defines DEFINE_DEFAULT_ITERATOR_CTOR; cppitertools/powerset.hpp:91-93 also omits a return statement in Iterator::operator->()."
+    },
+    {
+      "what": "Catch2 header test/catch.hpp is absent until downloaded externally.",
+      "why": "test/.gitignore:8 ignores catch.hpp and test/download_catch.sh:2 downloads Catch2 v2.13.10 from GitHub Releases; Bazel, CMake, and SCons test builds all require it."
+    }
+  ]
+}

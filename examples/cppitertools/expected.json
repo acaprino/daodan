@@ -1,0 +1,433 @@
+{
+  "languages": [
+    {
+      "path": "cppitertools/itertools.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "cppitertools/range.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "cppitertools/zip_longest.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "cppitertools/internal/iterbase.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "cmake/dummy-config.cmake.in",
+      "language": "CMake"
+    },
+    {
+      "path": "MODULE.bazel",
+      "language": "Starlark"
+    },
+    {
+      "path": "BUILD",
+      "language": "Starlark"
+    },
+    {
+      "path": "WORKSPACE",
+      "language": "Starlark"
+    },
+    {
+      "path": "conanfile.py",
+      "language": "Python"
+    },
+    {
+      "path": "test/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "test/BUILD",
+      "language": "Starlark"
+    },
+    {
+      "path": "test/make_tests.bzl",
+      "language": "Starlark"
+    },
+    {
+      "path": "test/SConstruct",
+      "language": "Python"
+    },
+    {
+      "path": "test/test_main.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "test/helpers.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "test/download_catch.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "examples/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "examples/SConstruct",
+      "language": "Python"
+    },
+    {
+      "path": "examples/samples.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "examples/mixed_examples.cpp",
+      "language": "C++"
+    },
+    {
+      "path": ".travis.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".install-libcxx-travis.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".clang-format",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [],
+  "units": [
+    {
+      "name": "cppitertools",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "cppitertools"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "interface library",
+        "include_dirs": [
+          "."
+        ],
+        "cxx_standard": "17"
+      }
+    },
+    {
+      "name": "cppitertools",
+      "kind": "bazel-target",
+      "root": ".",
+      "manifest": "BUILD",
+      "source_roots": [
+        "cppitertools"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "header-only cc_library",
+        "module_manifest": "MODULE.bazel"
+      }
+    },
+    {
+      "name": "cppitertools",
+      "kind": "conan-package",
+      "root": ".",
+      "manifest": "conanfile.py",
+      "source_roots": [
+        "cppitertools"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "header-only conan recipe",
+        "version": "3.0",
+        "delegates_to": "CMakeLists.txt"
+      }
+    },
+    {
+      "name": "cppitertools_tests",
+      "kind": "cmake-project",
+      "root": "test",
+      "manifest": "test/CMakeLists.txt",
+      "source_roots": [
+        "test"
+      ],
+      "depends_on": [
+        "cppitertools"
+      ],
+      "config": {
+        "type": "test executables",
+        "cxx_standard": "17",
+        "include_dirs": [
+          ".."
+        ],
+        "targets": [
+          "test_main",
+          "test_all",
+          "35 test_* executables"
+        ]
+      }
+    },
+    {
+      "name": "test",
+      "kind": "bazel-package",
+      "root": "test",
+      "manifest": "test/BUILD",
+      "source_roots": [
+        "test"
+      ],
+      "depends_on": [
+        "cppitertools"
+      ],
+      "config": {
+        "type": "cc_test suite",
+        "cxx_standard": "17",
+        "targets": [
+          "test_main",
+          "34 cc_test targets via test/make_tests.bzl (omits test_zip_longest)"
+        ],
+        "sanitizers": [
+          "address",
+          "undefined"
+        ]
+      }
+    },
+    {
+      "name": "test_all",
+      "kind": "scons-project",
+      "root": "test",
+      "manifest": "test/SConstruct",
+      "source_roots": [
+        "test"
+      ],
+      "depends_on": [
+        "cppitertools"
+      ],
+      "config": {
+        "type": "test executables",
+        "cxx_standard": "17",
+        "include_dirs": [
+          "..",
+          "."
+        ],
+        "targets": [
+          "test_all",
+          "34 default test_* executables (+ test_zip_longest when boost/optional.hpp is found)"
+        ]
+      }
+    },
+    {
+      "name": "cppitertools_examples",
+      "kind": "cmake-project",
+      "root": "examples",
+      "manifest": "examples/CMakeLists.txt",
+      "source_roots": [
+        "examples"
+      ],
+      "depends_on": [
+        "cppitertools"
+      ],
+      "config": {
+        "type": "example executables",
+        "cxx_standard": "17",
+        "include_dirs": [
+          ".."
+        ],
+        "targets": [
+          "27 *_examples executables"
+        ]
+      }
+    },
+    {
+      "name": "examples",
+      "kind": "scons-project",
+      "root": "examples",
+      "manifest": "examples/SConstruct",
+      "source_roots": [
+        "examples"
+      ],
+      "depends_on": [
+        "cppitertools"
+      ],
+      "config": {
+        "type": "example executables",
+        "cxx_standard": "17",
+        "include_dirs": [
+          ".."
+        ],
+        "targets": [
+          "25 default *_examples executables (+ zip_longest_examples and mixed_examples when boost/optional.hpp is found)"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "cmake",
+      "version": "3.12",
+      "declared_in": "CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "cmake",
+      "version": "3.8",
+      "declared_in": "test/CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "cmake",
+      "version": "3.8",
+      "declared_in": "examples/CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "c++",
+      "version": "17",
+      "declared_in": "CMakeLists.txt#target_compile_features"
+    },
+    {
+      "tool": "bazel",
+      "version": "8.*",
+      "declared_in": ".bazelversion"
+    },
+    {
+      "tool": "conan",
+      "version": "2.x",
+      "declared_in": "conanfile.py#from conan import ConanFile"
+    },
+    {
+      "tool": "scons",
+      "version": null,
+      "declared_in": ".travis.yml#matrix.include.addons.apt.packages"
+    },
+    {
+      "tool": "clang",
+      "version": "5.0, 6.0, 7, 8, 9",
+      "declared_in": ".travis.yml#matrix.include"
+    },
+    {
+      "tool": "gcc",
+      "version": "7, 8, 9",
+      "declared_in": ".travis.yml#matrix.include"
+    },
+    {
+      "tool": "valgrind",
+      "version": null,
+      "declared_in": ".travis.yml#script"
+    },
+    {
+      "tool": "clang-format",
+      "version": null,
+      "declared_in": ".clang-format"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "cppitertools",
+      "name": "Boost.Optional",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "cppitertools/zip_longest.hpp"
+    },
+    {
+      "unit": "cppitertools_tests",
+      "name": "Boost",
+      "declared": ">= 1.60.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "test/CMakeLists.txt"
+    },
+    {
+      "unit": "cppitertools_tests",
+      "name": "Catch2",
+      "declared": "v2.13.10",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "test/download_catch.sh"
+    },
+    {
+      "unit": "test",
+      "name": "Catch2",
+      "declared": "v2.13.10",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "test/BUILD"
+    },
+    {
+      "unit": "test_all",
+      "name": "Catch2",
+      "declared": "v2.13.10",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "test/SConstruct"
+    },
+    {
+      "unit": "test_all",
+      "name": "Boost.Optional",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "test/SConstruct"
+    },
+    {
+      "unit": "examples",
+      "name": "Boost.Optional",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "examples/SConstruct"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Catch2",
+      "unit": "cppitertools_tests",
+      "evidence": "test/test_main.cpp#L2"
+    },
+    {
+      "name": "Catch2",
+      "unit": "test",
+      "evidence": "test/BUILD#L44"
+    },
+    {
+      "name": "Catch2",
+      "unit": "test_all",
+      "evidence": "test/SConstruct#L66"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "configuring CMake/Conan/SCons/Bazel builds, downloading Catch2 (test/download_catch.sh), and compiling the C++17 test and example executables run project build code; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "four parallel build/packaging systems span three directories: root '.' has CMakeLists.txt (INTERFACE library), Bazel (MODULE.bazel, BUILD, empty WORKSPACE, .bazelversion=8.*), and Conan 2 (conanfile.py delegating to CMakeLists.txt); test/ has standalone test/CMakeLists.txt, Bazel test/BUILD + test/make_tests.bzl, and test/SConstruct; examples/ has standalone examples/CMakeLists.txt and examples/SConstruct",
+    "version drift across root manifests: CMakeLists.txt:2 declares VERSION 2.0, conanfile.py:7 declares version = '3.0', and MODULE.bazel declares no version",
+    "root CMakeLists.txt does not add_subdirectory(test) or add_subdirectory(examples); test/CMakeLists.txt (project cppitertools_tests, CMake 3.8) and examples/CMakeLists.txt (project cppitertools_examples, CMake 3.8) are independent CMake projects that reach headers via include_directories(..)",
+    "Catch2 single-header catch.hpp is gitignored (test/.gitignore:8) and absent from the checkout; test/download_catch.sh must download Catch2 v2.13.10 from GitHub Releases before CMake, Bazel (which lists catch.hpp directly in srcs), or SCons (which exits 1 when CheckCXXHeader('catch.hpp') fails) can compile tests",
+    "optional Boost.Optional dependency (cppitertools/zip_longest.hpp:7, deliberately excluded from umbrella header cppitertools/itertools.hpp) is handled inconsistently: undeclared in root CMakeLists.txt, BUILD, and conanfile.py; required via find_package(Boost 1.60.0 REQUIRED) in test/CMakeLists.txt:12; omitted altogether from test/BUILD (34 cc_test targets instead of 35); probed conditionally by SCons in test/SConstruct:72 and examples/SConstruct:44; and unsearched in examples/CMakeLists.txt (which advises ninja -k99 to ignore failures in zip_longest_examples and mixed_examples)",
+    "test/SConstruct:12 and examples/SConstruct:13 read os.environ['TERM'] unconditionally (crashing with KeyError when TERM is unset in headless environments), and test/SConstruct:19-21 forces -stdlib=libc++ whenever CXX starts with clang++",
+    "test/CMakeLists.txt builds 35 test_* executables and test_all, but calls neither enable_testing() nor add_test(), so ctest discovers zero tests",
+    "MODULE.bazel declares module(name = 'cppitertools') without bazel_dep(name = 'rules_cc') despite .bazelversion pinning 8.* and WORKSPACE being an empty 0-byte file; BUILD places cppitertools/internal/*.hpp in srcs rather than hdrs even though test_iterbase.cpp, test_iterator_wrapper.cpp, and test_iteratoriterator.cpp include them directly; test/BUILD applies -fsanitize=address,undefined on test_main copts/linkopts but not in test/make_tests.bzl copts",
+    "README.md:15 shows an AppVeyor build badge for MSVC 2017 and MSVC 2019, but no appveyor.yml exists in the checkout; .travis.yml targets end-of-life Ubuntu Xenial (16.04) and only exercises test/SConstruct (downloading five hardcoded libc++ 6.0-2 .deb archives from http://launchpadlibrarian.net/ via .install-libcxx-travis.sh for Clang 5.0-9), never CMake, Bazel, Conan, or examples/",
+    "CMakeLists.txt:20 configures cmake/dummy-config.cmake.in (which redirects find_package to add_subdirectory) into the build directory as cppitertools-config.cmake, while CMakeLists.txt:35-39 installs the real exported target file under the same name in share/cppitertools",
+    "examples/samples.hpp (defining itertest::MoveOnly, DerefByValue, DerefByValueFancy) is completely unused by every file in the repository, and DEFINE_DEFAULT_ITERATOR_CTOR in test/helpers.hpp:166 is never defined by any test"
+  ],
+  "cases": [
+    "shared-root",
+    "shared-name",
+    "targets-as-units",
+    "nested-module",
+    "file-in-several-units",
+    "build-variants",
+    "version-matrix",
+    "no-lockfile",
+    "test-only-framework",
+    "needs-build",
+    "dot-folder-facts"
+  ]
+}

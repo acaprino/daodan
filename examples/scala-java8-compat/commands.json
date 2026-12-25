@@ -1,0 +1,448 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "scala-java8-compat",
+  "commit": "6632edb5e9d5a9f938a2805b4766b8f06cbfbd7b",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "scala-java8-compat",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "++${{matrix.scala}}",
+        "test",
+        "headerCheck",
+        "versionPolicyCheck",
+        "publishLocal"
+      ],
+      "shell": true,
+      "runner": "junit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:26",
+      "has": "run: sbt ++${{matrix.scala}} test headerCheck versionPolicyCheck publishLocal",
+      "configured_in": "build.sbt:65",
+      "needs": {
+        "tools": [
+          {
+            "name": "java (8, 11, 17, 21, 25)",
+            "at": ".github/workflows/ci.yml:12"
+          },
+          {
+            "name": "sbt",
+            "at": ".github/workflows/ci.yml:24"
+          }
+        ]
+      },
+      "what": "Runs the JUnit 4 test suite, licence header check, MiMa/versionPolicy binary-compatibility check, and local publish across the 20-cell Java x Scala CI matrix.",
+      "note": "On Linux/macOS, Issue247Test.runMainMatrix additionally invokes coursier (downloading https://git.io/coursier-cli via curl into target/coursier if missing) and spawns java subprocesses against published Maven Central artifacts (src/test/scala/scala/compat/java8/Issue247Test.scala:33-78).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "scala-java8-compat",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "test"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "build.sbt:65",
+      "has": "libraryDependencies += \"com.github.sbt\" % \"junit-interface\" % \"0.13.3\" % \"test\",",
+      "evidence": [
+        "src/test/java/scala/compat/java8/FutureConvertersTest.java:29",
+        "src/test/scala/scala/compat/java8/FunctionConvertersTest.scala:42",
+        "src/test/scala/scala/compat/java8/DurationConvertersTest.scala:27",
+        "src/test/scala/scala/compat/java8/Issue247Test.scala:27"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java >=8",
+            "at": "build.sbt:116"
+          },
+          {
+            "name": "sbt 1.13.2",
+            "at": "project/build.properties:1"
+          }
+        ]
+      },
+      "what": "Generates managed Compile/Test sources, compiles, and runs the JUnit 4 test suites for the default Scala version (2.13.18) via junit-interface.",
+      "note": "Use `sbt +test` or `sbt ++<scalaVersion> test` to exercise the 2.11.12, 2.12.21, 2.13.18, and 3.3.9 crossScalaVersions declared at build.sbt:22.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "scala-java8-compat",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "compile"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "build.sbt:47",
+      "has": "lazy val scalaJava8Compat = (project in file(\".\"))",
+      "needs": {
+        "tools": [
+          {
+            "name": "java >=8",
+            "at": "build.sbt:116"
+          },
+          {
+            "name": "sbt 1.13.2",
+            "at": "project/build.properties:1"
+          }
+        ]
+      },
+      "what": "Runs Compile sourceGenerators (WrapFnGen and CodeGen) and compiles the Scala and Java library sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "scala-java8-compat",
+      "targets": [
+        "scala-java8-compat",
+        "java8-compat-bench"
+      ],
+      "root": ".",
+      "argv": [
+        "sbt",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "benchmark/README.md:9",
+      "has": "sbt package",
+      "configured_in": "build.sbt:47",
+      "needs": {
+        "tools": [
+          {
+            "name": "java >=8",
+            "at": "build.sbt:116"
+          },
+          {
+            "name": "sbt 1.13.2",
+            "at": "project/build.properties:1"
+          }
+        ]
+      },
+      "what": "Packages the scala-java8-compat OSGi JAR under target/scala-*/, documented as the build prerequisite before running benchmark/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "scala-java8-compat",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "versionCheck",
+        "ci-release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:17",
+      "has": "- run: sbt versionCheck ci-release",
+      "configured_in": "project/plugins.sbt:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 8",
+            "at": ".github/workflows/release.yml:15"
+          },
+          {
+            "name": "sbt",
+            "at": ".github/workflows/release.yml:16"
+          }
+        ],
+        "env": [
+          {
+            "name": "PGP_PASSPHRASE",
+            "at": ".github/workflows/release.yml:19"
+          },
+          {
+            "name": "PGP_SECRET",
+            "at": ".github/workflows/release.yml:20"
+          },
+          {
+            "name": "SONATYPE_PASSWORD",
+            "at": ".github/workflows/release.yml:21"
+          },
+          {
+            "name": "SONATYPE_USERNAME",
+            "at": ".github/workflows/release.yml:22"
+          }
+        ]
+      },
+      "what": "Verifies version metadata, builds cross-versioned artifacts and genjavadoc Javadoc on Temurin Java 8, signs with PGP, and publishes to Sonatype/Maven Central on tag push.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "scala-java8-compat",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "scala/cla-checker@v1",
+        "job": "cla-check",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cla.yml:9",
+      "has": "uses: scala/cla-checker@v1",
+      "what": "Checks on pull requests that the PR author has signed the Scala Contributor License Agreement.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "java8-compat-bench",
+      "root": "benchmark",
+      "argv": [
+        "sbt",
+        "generateJmh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/build.sbt:15",
+      "has": "generateJmh := (runMain in Compile).toTask(\" bench.codegen.GenJmhBench\").value,",
+      "also_in": [
+        "benchmark/README.md:11"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "package"
+          ],
+          "declared_in": "benchmark/README.md:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "benchmark/build.sbt:1"
+          }
+        ]
+      },
+      "what": "Runs bench.codegen.GenJmhBench to generate benchmark/JmhBench.scala containing all JMH @Benchmark methods.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "java8-compat-bench",
+      "root": "benchmark",
+      "argv": [
+        "sbt",
+        "jmh:run -i 5 -wi 3 -f 5"
+      ],
+      "runner": "jmh",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "benchmark/README.md:17",
+      "has": "sbt \"jmh:run -i 5 -wi 3 -f 5\"",
+      "configured_in": "benchmark/build.sbt:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "package"
+          ],
+          "declared_in": "benchmark/README.md:9"
+        },
+        {
+          "root": "benchmark",
+          "argv": [
+            "sbt",
+            "generateJmh"
+          ],
+          "declared_in": "benchmark/build.sbt:15"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "benchmark/build.sbt:1"
+          }
+        ]
+      },
+      "what": "Runs the generated JMH collection-versus-stream microbenchmark suite via sbt-jmh (5 measurement iterations, 3 warmup iterations, 5 forks).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "java8-compat-bench",
+      "root": "benchmark",
+      "argv": [
+        "sbt",
+        "parseJmh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/build.sbt:16",
+      "has": "parseJmh := (runMain in Compile).toTask(\" bench.examine.ParseJmhLog\").value",
+      "also_in": [
+        "benchmark/README.md:25"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "benchmark/results/jmhbench.log",
+            "at": "benchmark/src/main/scala/bench/ParseJmhLog.scala:20"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "benchmark/build.sbt:1"
+          }
+        ]
+      },
+      "what": "Runs bench.examine.ParseJmhLog to parse benchmark/results/jmhbench.log and print normalized ASCII throughput comparison charts.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PGP_PASSPHRASE",
+      "secret": true,
+      "units": [
+        "scala-java8-compat"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:19",
+          "how": "secret"
+        }
+      ],
+      "what": "PGP private key passphrase supplied from GitHub Actions secrets and read externally by sbt-ci-release / sbt-pgp (via sbt-scala-module) during artifact signing; no file of the project reads it directly."
+    },
+    {
+      "name": "PGP_SECRET",
+      "secret": true,
+      "units": [
+        "scala-java8-compat"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:20",
+          "how": "secret"
+        }
+      ],
+      "what": "Base64-encoded PGP secret key supplied from GitHub Actions secrets and read externally by sbt-ci-release / sbt-pgp (via sbt-scala-module) during artifact signing; no file of the project reads it directly."
+    },
+    {
+      "name": "SONATYPE_PASSWORD",
+      "secret": true,
+      "units": [
+        "scala-java8-compat"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:21",
+          "how": "secret"
+        }
+      ],
+      "what": "Sonatype publishing password supplied from GitHub Actions secrets and read externally by sbt-ci-release (via sbt-scala-module) when staging artifacts; no file of the project reads it directly."
+    },
+    {
+      "name": "SONATYPE_USERNAME",
+      "secret": true,
+      "units": [
+        "scala-java8-compat"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "Sonatype publishing username supplied from GitHub Actions secrets and read externally by sbt-ci-release (via sbt-scala-module) when staging artifacts; no file of the project reads it directly."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no authentication or login flow",
+      "why": "scala-java8-compat is a JVM interoperability library with a local JMH benchmark harness and no user accounts, network endpoints, or interactive interfaces."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "scala-java8-compat",
+      "what": "Release publishing requires Sonatype publishing credentials and PGP signing keys",
+      "why": ".github/workflows/release.yml:19-22 passes PGP_PASSPHRASE, PGP_SECRET, SONATYPE_PASSWORD, and SONATYPE_USERNAME from GitHub Actions secrets into sbt versionCheck ci-release."
+    },
+    {
+      "class": "no_debug",
+      "unit": "scala-java8-compat",
+      "what": "No debug command or debugger profile is declared.",
+      "why": "The tracked files hold no .vscode/, .idea/, .run/, or JDWP debug launcher; .jvmopts only sets -Xmx4G."
+    },
+    {
+      "class": "no_debug",
+      "unit": "java8-compat-bench",
+      "what": "No debug command or debugger profile is declared for the benchmark project.",
+      "why": "benchmark/ declares only generateJmh, parseJmh, and JMH execution commands."
+    },
+    {
+      "class": "not_established",
+      "unit": "java8-compat-bench",
+      "what": "Whether benchmark/ compiles or runs against the current root build.",
+      "why": "benchmark/build.sbt:8,12 uses sbt 0.13-era syntax without benchmark/project/build.properties, pins Scala 2.11.12 and sbt-jmh 0.2.6 (benchmark/project/plugins.sbt:1), references ../target/scala-2.11/scala-java8-compat_2.11-0.9.0-SNAPSHOT.jar, and is not run by .github/workflows/ci.yml; no project code was executed."
+    },
+    {
+      "class": "other_kind",
+      "unit": "scala-java8-compat",
+      "what": "Interactive Scala REPL console pre-imports declared via initialCommands in build.sbt:146-151.",
+      "why": "build.sbt:146 configures sbt console imports for scala.concurrent and FutureConverters, which is an interactive REPL helper rather than a build, test, or service start."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "scala-java8-compat",
+      "what": "External Scala Steward execution and transitive sbt-scala-module plugin tasks.",
+      "why": ".scala-steward.conf is consumed by an external Scala Steward runner outside this repository, and the headerCheck, versionPolicyCheck, versionCheck, and ci-release tasks are provided externally by org.scala-lang.modules:sbt-scala-module:3.4.1 (project/plugins.sbt:1)."
+    }
+  ]
+}

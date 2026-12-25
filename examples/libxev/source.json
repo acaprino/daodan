@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mitchellh/libxev",
+  "commit": "451a2bc03644c2b70fb28a808313d12989bfa8e3",
+  "licence": "MIT",
+  "why": "Cross-platform Zig event loop library with a C ABI (build.zig, build.zig.zon, include/xev.h, src/, examples/, docs/ scdoc man pages, flake.nix/nix/package.nix, nested Next.js+Nextra website/, GitHub Actions CI across Linux/FreeBSD/macOS/Windows) — providing a second independent build.zig project beside zls."
+}

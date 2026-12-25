@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/scala/scala-java8-compat",
+  "commit": "6632edb5e9d5a9f938a2805b4766b8f06cbfbd7b",
+  "licence": "Apache-2.0",
+  "why": "Official Scala/Java 8 interoperability library built with sbt (cross-versioned Scala 2.11/2.12/2.13/3 and Java dual sources, sbt sourceGenerators, OSGi and MiMa/version-policy packaging, JUnit tests via junit-interface, a standalone nested sbt JMH benchmark project under benchmark/, and GitHub Actions CI and Sonatype release workflows), providing a second independent build.sbt case beside bootzooka."
+}

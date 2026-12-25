@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/ryanhaining/cppitertools",
+  "commit": "531b3d753d2bbfe3b0ababe61c2e95e965c54a66",
+  "licence": "BSD-2-Clause",
+  "why": "Header-only C++17 iteration library (29 Python-inspired range adaptors plus an optional Boost.Optional header) packaged across parallel root build systems (CMake, Bazel Bzlmod, Conan 2) with standalone nested test (CMake, Bazel, SCons plus out-of-tree Catch2 download) and examples (CMake, SCons) subprojects, legacy Travis CI compiler matrix, and manifest version drift."
+}

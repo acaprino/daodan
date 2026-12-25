@@ -1,0 +1,897 @@
+{
+  "case": "cryptography-ant",
+  "root": "cryptography-ant-d5dd0974-git",
+  "scope": "sistema",
+  "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Cryptography",
+      "type": "altro",
+      "members": ["."],
+      "what": "Educational Java cryptography sample collection mirroring the companion Cryptography Android app (ciphers, converters, encodings, hashes, padding, random generators, X.509 certificates, and ECDSA JWT signatures), with runnable console drivers, a 73-class JUnit 4 suite, Apache Ant build, 15 vendored JARs, and GitHub Actions CI.",
+      "proof": [
+        {"at": "build.xml:2", "has": "<project basedir=\".\" default=\"junitreport\" name=\"Cryptography\">"},
+        {"at": "README.md:6", "has": "cryptography code samples written in Java."}
+      ]
+    },
+    {
+      "name": "Console showcase drivers",
+      "type": "altro",
+      "inside": "Cryptography",
+      "members": [
+        "src/cryptography/Ciphers.java",
+        "src/cryptography/Converters.java",
+        "src/cryptography/Encoding.java",
+        "src/cryptography/Hashes.java",
+        "src/cryptography/Random.java",
+        "src/cryptography/Mode.java",
+        "src/cryptography/Logging.java"
+      ],
+      "what": "Top-level Java console entry points (Ciphers, Converters, Encoding, Hashes, Random) and shared Mode/Logging enums that invoke algorithm samples and print results to stdout; Ciphers is also declared as Ant target Ciphers.",
+      "proof": [
+        {"at": "src/cryptography/Ciphers.java:42", "has": "public static void main(String[] args)"},
+        {"at": "build.xml:113", "has": "<target name=\"Ciphers\">"},
+        {"at": "src/cryptography/Mode.java:3", "has": "public enum Mode"}
+      ]
+    },
+    {
+      "name": "Algorithm library",
+      "type": "altro",
+      "inside": "Cryptography",
+      "members": [
+        "src/cryptography/ciphers",
+        "src/cryptography/converters",
+        "src/cryptography/encoding",
+        "src/cryptography/hashes",
+        "src/cryptography/padding",
+        "src/cryptography/random",
+        "src/cryptography/certificates",
+        "src/cryptography/signatures",
+        "src/cryptography/other"
+      ],
+      "what": "Nine Java algorithm packages (plus a JavaScript Eaton HMAC script) implementing classical and modern ciphers, number/text converters, encodings and PEM formatters, cryptographic and checksum hashes, binary padding, RNG wrappers, X.509 certificates, and ECDSA JWT signing, alongside co-located JUnit 4 test classes.",
+      "proof": [
+        {"at": "src/cryptography/ciphers/aes/AES.java:23", "has": "public final class AES"},
+        {"at": "src/cryptography/certificates/X509.java:22", "has": "public class X509"},
+        {"at": "src/cryptography/signatures/jwt/JWT.java:15", "has": "public class JWT"}
+      ]
+    },
+    {
+      "name": "JUnit test suite",
+      "type": "altro",
+      "inside": "Cryptography",
+      "members": [
+        "src/cryptography/JunitTestSuite.java",
+        "src/cryptography/TestRunner.java"
+      ],
+      "what": "JUnit 4 Suite class aggregating all 73 *Test.java classes (80 active @Test methods) and programmatic TestRunner main() entry point invoked by Ant or Eclipse.",
+      "proof": [
+        {"at": "src/cryptography/JunitTestSuite.java:81", "has": "@SuiteClasses({"},
+        {"at": "src/cryptography/TestRunner.java:18", "has": "JUnitCore.runClasses(JunitTestSuite.class)"}
+      ]
+    },
+    {
+      "name": "Ant and Eclipse build",
+      "type": "altro",
+      "inside": "Cryptography",
+      "members": [
+        "build.xml",
+        ".classpath",
+        ".project",
+        ".editorconfig",
+        "jar"
+      ],
+      "what": "Eclipse-exported Apache Ant buildfile, Eclipse JDT project/classpath metadata, EditorConfig rules, and the 15 vendored JAR dependencies compiling src/ to bin/ at Java 1.8 and generating JUnit XML/HTML reports.",
+      "proof": [
+        {"at": "build.xml:46", "has": "<javac debug=\"true\""},
+        {"at": ".project:3", "has": "<name>Cryptography</name>"}
+      ]
+    },
+    {
+      "name": "CI workflow",
+      "type": "altro",
+      "inside": "Cryptography",
+      "members": [".github/workflows/Tests.yml"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions workflow triggered on push that sets up AdoptOpenJDK 11 on ubuntu-latest and runs ant -noinput -buildfile build.xml.",
+      "proof": [
+        {"at": ".github/workflows/Tests.yml:1", "has": "name: Tests"},
+        {"at": ".github/workflows/Tests.yml:17", "has": "run: ant -noinput -buildfile build.xml"}
+      ]
+    },
+    {
+      "name": "Ciphers",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/ciphers"],
+      "what": "29 cipher packages spanning classical substitution/transposition ciphers (Caesar, Vigenere, Autokey, ADFGVX, Playfair, VIC, Navajo, LC4), symmetric block/stream ciphers (AES, ARIA, IDEA, Blowfish, CAST5/6, RC2/4/6, Anubis, Khazad), and asymmetric/EC primitives (ElGamal, EllipticCurve, EC prime256v1).",
+      "proof": [
+        {"at": "src/cryptography/ciphers/aes/AES.java:23", "has": "public final class AES"},
+        {"at": "src/cryptography/ciphers/ec/EC.java:25", "has": "generateECDSAPrime256V1KeyPair()"}
+      ]
+    },
+    {
+      "name": "Converters",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/converters"],
+      "what": "Five representation converters translating between binary, decimal, hexadecimal, 32-bit two's-complement signed integers, ASCII text, and one's/two's complements.",
+      "proof": [
+        {"at": "src/cryptography/converters/binaryInteger/BinaryInteger.java:14", "has": "public static String binaryInteger(String input, Mode mode)"},
+        {"at": "src/cryptography/converters/binaryDecimal/BinaryDecimal.java:12", "has": "binaryDecimal("}
+      ]
+    },
+    {
+      "name": "Encodings and PEM formatting",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/encoding"],
+      "what": "15 encoding packages covering Base16/32/58/64/85/91, A1z26, Morse, Huffman, Adaptive Huffman, RLE, Pig Latin, Koblitz elliptic-curve point encoding, VIC sequential numbering, and PEM armor encoding.",
+      "proof": [
+        {"at": "src/cryptography/encoding/pem/PEM.java:19", "has": "ECPrivateKeyToPEMFormat(PrivateKey privateKey)"},
+        {"at": "src/cryptography/encoding/koblitz/Koblitz.java:12", "has": "public static String[] encode(String input, int k, EllipticCurve E)"}
+      ]
+    },
+    {
+      "name": "Hash functions",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/hashes"],
+      "what": "20 hash and KDF packages implementing checksums (Adler-32, CRC, ELF, FCS, SUM, XOR) and cryptographic digests (MD, RIPEMD, SHA-0/1/2/3, Blake2b, Keccak, Kupyna, Skein, SM3, Tiger, Whirlpool, PBKDF2) via Jacksum, Spongy Castle, and JCA.",
+      "proof": [
+        {"at": "src/cryptography/hashes/sha/SHA.java:16", "has": "JacksumAPI.getChecksumInstance"},
+        {"at": "src/cryptography/hashes/blake2b/Blake2b.java:23", "has": "org.spongycastle.jcajce.provider.digest.Blake2b"}
+      ]
+    },
+    {
+      "name": "Binary padding",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/padding"],
+      "what": "Left-zero binary string padding utility (to4, to8, to16, to32, toCustomLength) used by BinaryInteger.",
+      "proof": [
+        {"at": "src/cryptography/padding/pad/Pad.java:3", "has": "public class Pad"},
+        {"at": "src/cryptography/padding/pad/Pad.java:74", "has": "public static String to32(String binary)"}
+      ]
+    },
+    {
+      "name": "Random generators",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/random"],
+      "what": "Random byte and bounded integer generators (Dummy, RandomInt, and SecureRandom SHA1PRNG/strong wrappers) used by AES, Ciphers, and Navajo.",
+      "proof": [
+        {"at": "src/cryptography/random/secureRandom/SecureRandom.java:37", "has": "public static byte[] secureRandomStrongBytes(int count)"},
+        {"at": "src/cryptography/random/randomInt/RandomInt.java:5", "has": "public class RandomInt"}
+      ]
+    },
+    {
+      "name": "X.509 certificates",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/certificates"],
+      "what": "Self-signed X.509 v3 certificate generator built with Bouncy Castle X509v3CertificateBuilder and JcaContentSignerBuilder.",
+      "proof": [
+        {"at": "src/cryptography/certificates/X509.java:37", "has": "public static X509Certificate createCertificate("}
+      ]
+    },
+    {
+      "name": "JWT signatures",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/signatures"],
+      "what": "ECDSA256 JSON Web Token creation and verification built on Auth0 java-jwt and Jackson, plus console demo JWTTesting and unit test JWTTest.",
+      "proof": [
+        {"at": "src/cryptography/signatures/jwt/JWT.java:24", "has": "public static String createECDSA256Jwt("},
+        {"at": "src/cryptography/signatures/jwt/JWT.java:46", "has": "public static DecodedJWT verifyECDSA256Jwt("}
+      ]
+    },
+    {
+      "name": "PEM key loader and Eaton HMAC",
+      "type": "funzionalità",
+      "inside": "Algorithm library",
+      "members": ["src/cryptography/other"],
+      "what": "PEM-to-Java-Key decoder (PEMToKey using Spongy Castle) plus Java and JavaScript implementations of the Eaton IPM SHA-1 HMAC algorithm (EatonHMAC.java and IPM.js).",
+      "proof": [
+        {"at": "src/cryptography/other/fileTools/PEMToKey.java:18", "has": "getPemPrivateKey(String pemContents, String algorithm)"},
+        {"at": "src/cryptography/other/hmac/EatonHMAC.java:19", "has": "public static String GetEatonHMAC(String key, String data)"}
+      ]
+    },
+    {
+      "name": "Vendored JAR libraries",
+      "type": "altro",
+      "inside": "Ant and Eclipse build",
+      "members": ["jar"],
+      "what": "15 third-party JARs committed under jar/ supplying Bouncy Castle 1.70, Spongy Castle 1.58.0.0, Apache Commons Codec 1.10, Jacksum 1.7.0, Auth0 java-jwt 3.1.0, Jackson 2.13.0, JUnit 4.13.0, and Hamcrest Core 1.3.0.",
+      "proof": [
+        {"at": "build.xml:15", "has": "jar/commons-codec-1.10.jar"},
+        {"at": "build.xml:22", "has": "jar/bcprov-jdk15on-170.jar"},
+        {"at": "build.xml:25", "has": "jar/java-jwt-3.1.0.jar"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["README.md:172", "README.md:190", "build.xml:113"],
+      "what": "Learner or contributor who builds the project, runs the console showcase drivers or JUnit tests locally, and pushes changes to GitHub.",
+      "proof": [
+        {"at": "README.md:172", "has": "Ciphers.java"},
+        {"at": "README.md:190", "has": "TestRunner.java"}
+      ]
+    },
+    {
+      "name": "Standard output console",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/cryptography/Ciphers.java:48",
+        "src/cryptography/TestRunner.java:24",
+        "src/cryptography/other/hmac/IPM.js:163"
+      ],
+      "what": "Host terminal stdout stream receiving sample cipher, converter, encoding, hash, random, PEM/JWT, and TestRunner results.",
+      "proof": [
+        {"at": "src/cryptography/Ciphers.java:48", "has": "System.out.println(\"Scytale encrypt:"},
+        {"at": "src/cryptography/TestRunner.java:24", "has": "System.out.println(\"Tests success:"}
+      ]
+    },
+    {
+      "name": "Compiled classes output",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["build.xml:30", "build.xml:46", ".classpath:21"],
+      "what": "Gitignored bin/ output directory created by Ant init and build-project to hold compiled .class bytecode and copied non-.java resources.",
+      "proof": [
+        {"at": "build.xml:30", "has": "<mkdir dir=\"bin\"/>"},
+        {"at": "build.xml:46", "has": "destdir=\"bin\""}
+      ]
+    },
+    {
+      "name": "JUnit test reports",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["build.xml:4", "build.xml:105", "build.xml:119"],
+      "what": "Gitignored junit/ directory receiving JUnit XML test outputs (TEST-*.xml) and framed HTML reports produced by Ant junitreport.",
+      "proof": [
+        {"at": "build.xml:4", "has": "name=\"junit.output.dir\" value=\"junit\""},
+        {"at": "build.xml:123", "has": "<report format=\"frames\" todir=\"${junit.output.dir}\"/>"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source repository hosting and push event trigger",
+      "mode": "Git push events and actions/checkout@v4.0.0",
+      "evidence": [
+        ".github/workflows/Tests.yml:3",
+        ".github/workflows/Tests.yml:10",
+        "README.md:49"
+      ],
+      "what": "Hosts norkator/cryptography sources and triggers the GitHub Actions Tests workflow on every push.",
+      "proof": [
+        {"at": ".github/workflows/Tests.yml:10", "has": "actions/checkout@v4.0.0"},
+        {"at": "README.md:49", "has": "github.com/norkator/Cryptography"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration build and JUnit test runner",
+      "mode": "workflow YAML executed on push events",
+      "evidence": [
+        ".github/workflows/Tests.yml:1",
+        ".github/workflows/Tests.yml:7"
+      ],
+      "what": "Executes the Tests workflow on ubuntu-latest with AdoptOpenJDK 11 and Apache Ant.",
+      "proof": [
+        {"at": ".github/workflows/Tests.yml:7", "has": "runs-on: ubuntu-latest"},
+        {"at": ".github/workflows/Tests.yml:14", "has": "java-version: '11'"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Cipher showcase execution",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Ant and Eclipse build",
+        "Console showcase drivers",
+        "Ciphers",
+        "Encodings and PEM formatting",
+        "Random generators",
+        "Standard output console"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Ant and Eclipse build",
+          "data": "ant Ciphers invocation (after ant build)",
+          "kind": "attiva",
+          "cite": "build.xml:113",
+          "has": "<target name=\"Ciphers\">"
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "Console showcase drivers",
+          "data": "forked JVM launch of cryptography.Ciphers with Cryptography.classpath",
+          "kind": "attiva",
+          "cite": "build.xml:114",
+          "has": "<java classname=\"cryptography.Ciphers\""
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Ciphers",
+          "data": "sample plaintexts, keys, and Mode.ENCRYPT/DECRYPT across 27 ciphers",
+          "kind": "chiama",
+          "cite": "src/cryptography/Ciphers.java:94",
+          "has": "Adfgvx.adfgvx(\"ATTACK AT 1200AM\""
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Random generators",
+          "data": "16-byte salt and IV requests for AES-256 samples",
+          "kind": "chiama",
+          "cite": "src/cryptography/Ciphers.java:171",
+          "has": "SecureRandom.secureRandomStrongBytes(16)"
+        },
+        {
+          "from": "Ciphers",
+          "to": "Encodings and PEM formatting",
+          "data": "transposition keys to VICSequencing and curve plaintexts to Koblitz",
+          "kind": "chiama",
+          "cite": "src/cryptography/ciphers/adfgvx/Adfgvx.java:111",
+          "has": "VICSequencing.encode(key.toUpperCase())"
+        },
+        {
+          "from": "Ciphers",
+          "to": "Random generators",
+          "data": "random Navajo code-word index selection via RandomInt.getBetween",
+          "kind": "chiama",
+          "cite": "src/cryptography/ciphers/navajo/Navajo.java:51",
+          "has": "RandomInt.getBetween(0, values.length - 1)"
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Standard output console",
+          "data": "formatted ciphertext and decrypted plaintext lines",
+          "kind": "scrive",
+          "cite": "src/cryptography/Ciphers.java:48",
+          "has": "System.out.println(\"Scytale encrypt:"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Ant and Eclipse build",
+          "kind": "comando",
+          "what": "ant Ciphers (after ant build), or running cryptography.Ciphers.main from an IDE"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard output console",
+          "kind": "state change",
+          "what": "encryption and decryption outputs for 27 ciphers printed to stdout"
+        }
+      ]
+    },
+    {
+      "name": "ECDSA JWT signing and verification",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "JWT signatures",
+        "Ciphers",
+        "Encodings and PEM formatting",
+        "PEM key loader and Eaton HMAC",
+        "Vendored JAR libraries",
+        "Standard output console"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "JWT signatures",
+          "data": "invocation of JWTTesting.main or JWT.createECDSA256Jwt / verifyECDSA256Jwt",
+          "kind": "attiva",
+          "cite": "src/cryptography/signatures/jwt/JWTTesting.java:14",
+          "has": "public static void main(String[] args) throws Exception"
+        },
+        {
+          "from": "JWT signatures",
+          "to": "Ciphers",
+          "data": "request for a prime256v1 ECDSA key pair",
+          "kind": "chiama",
+          "cite": "src/cryptography/signatures/jwt/JWTTesting.java:20",
+          "has": "EC.generateECDSAPrime256V1KeyPair()"
+        },
+        {
+          "from": "JWT signatures",
+          "to": "Encodings and PEM formatting",
+          "data": "EC PrivateKey and PublicKey converted to PEM strings",
+          "kind": "chiama",
+          "cite": "src/cryptography/signatures/jwt/JWTTesting.java:22",
+          "has": "PEM.ECPrivateKeyToPEMFormat(keypair.getPrivate())"
+        },
+        {
+          "from": "JWT signatures",
+          "to": "PEM key loader and Eaton HMAC",
+          "data": "PEM key strings parsed back into Java ECKey instances via Spongy Castle",
+          "kind": "chiama",
+          "cite": "src/cryptography/signatures/jwt/JWT.java:25",
+          "has": "PEMToKey.getPemPrivateKey(privatePem, \"ECDSA\")"
+        },
+        {
+          "from": "JWT signatures",
+          "to": "Vendored JAR libraries",
+          "data": "ECDSA256 token signing and signature verification via Auth0 java-jwt and Jackson",
+          "kind": "usa",
+          "cite": "src/cryptography/signatures/jwt/JWT.java:26",
+          "has": "Algorithm.ECDSA256(privateKey)"
+        },
+        {
+          "from": "JWT signatures",
+          "to": "Standard output console",
+          "data": "signed JWT string and verification verdict",
+          "kind": "scrive",
+          "cite": "src/cryptography/signatures/jwt/JWTTesting.java:25",
+          "has": "System.out.println(jwt);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "JWT signatures",
+          "kind": "comando",
+          "what": "cryptography.signatures.jwt.JWTTesting.main or JWT.createECDSA256Jwt / verifyECDSA256Jwt"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard output console",
+          "kind": "state change",
+          "what": "signed ES256 token and verified issuer printed to stdout (or DecodedJWT/boolean returned by JWT API)"
+        }
+      ]
+    },
+    {
+      "name": "ECDSA keypair and X.509 certificate PEM generation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Ciphers",
+        "X.509 certificates",
+        "Encodings and PEM formatting",
+        "Vendored JAR libraries",
+        "Standard output console"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Ciphers",
+          "data": "invocation of ECTesting.main",
+          "kind": "attiva",
+          "cite": "src/cryptography/ciphers/ec/ECTesting.java:14",
+          "has": "public static void main(String[] args)"
+        },
+        {
+          "from": "Ciphers",
+          "to": "Vendored JAR libraries",
+          "data": "Bouncy Castle provider registration and prime256v1 EC key pair generation",
+          "kind": "usa",
+          "cite": "src/cryptography/ciphers/ec/EC.java:26",
+          "has": "ECNamedCurveTable.getParameterSpec(\"prime256v1\")"
+        },
+        {
+          "from": "Ciphers",
+          "to": "X.509 certificates",
+          "data": "EC keypair, SHA256withECDSA signature algorithm, CN, and 365-day validity",
+          "kind": "chiama",
+          "cite": "src/cryptography/ciphers/ec/ECTesting.java:23",
+          "has": "X509.createCertificate("
+        },
+        {
+          "from": "X.509 certificates",
+          "to": "Vendored JAR libraries",
+          "data": "self-signed X.509 v3 certificate signing via Bouncy Castle PKIX",
+          "kind": "usa",
+          "cite": "src/cryptography/certificates/X509.java:51",
+          "has": "new JcaContentSignerBuilder(signatureAlgorithm)"
+        },
+        {
+          "from": "Ciphers",
+          "to": "Encodings and PEM formatting",
+          "data": "private key, public key, and X.509 certificate formatted into PEM blocks",
+          "kind": "chiama",
+          "cite": "src/cryptography/ciphers/ec/ECTesting.java:27",
+          "has": "PEM.X509CertificateToPEMFormat(certificate)"
+        },
+        {
+          "from": "Ciphers",
+          "to": "Standard output console",
+          "data": "PEM-encoded private key, public key, and certificate text",
+          "kind": "scrive",
+          "cite": "src/cryptography/ciphers/ec/ECTesting.java:27",
+          "has": "System.out.println(PEM.X509CertificateToPEMFormat(certificate));"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Ciphers",
+          "kind": "comando",
+          "what": "cryptography.ciphers.ec.ECTesting.main"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard output console",
+          "kind": "state change",
+          "what": "PEM-formatted EC keypair and self-signed X.509 certificate printed to stdout"
+        }
+      ]
+    },
+    {
+      "name": "Encoding, conversion, and binary padding showcase",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Console showcase drivers",
+        "Converters",
+        "Binary padding",
+        "Encodings and PEM formatting",
+        "Ciphers",
+        "Standard output console"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Console showcase drivers",
+          "data": "invocation of Converters.main or Encoding.main",
+          "kind": "attiva",
+          "cite": "src/cryptography/Converters.java:14",
+          "has": "public static void main(String[] args)"
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Converters",
+          "data": "decimal, hex, integer, text, and complement sample inputs",
+          "kind": "chiama",
+          "cite": "src/cryptography/Converters.java:22",
+          "has": "BinaryInteger.binaryInteger(\"50\", Mode.ENCODE)"
+        },
+        {
+          "from": "Converters",
+          "to": "Binary padding",
+          "data": "binary strings padded to 32 bits for two's-complement conversion",
+          "kind": "chiama",
+          "cite": "src/cryptography/converters/binaryInteger/BinaryInteger.java:16",
+          "has": "Pad.to32(Integer.toBinaryString(Integer.parseInt(input)))"
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Encodings and PEM formatting",
+          "data": "sample texts for Base16/32/58/64/85/91, A1z26, Morse, Huffman, AdaptiveHuffman, RLE, Koblitz, and VICSequencing",
+          "kind": "chiama",
+          "cite": "src/cryptography/Encoding.java:27",
+          "has": "Base16.encode(\"HELLO\")"
+        },
+        {
+          "from": "Encodings and PEM formatting",
+          "to": "Ciphers",
+          "data": "curve parameters A, B, P read from EllipticCurve during Koblitz point encoding/decoding",
+          "kind": "usa",
+          "cite": "src/cryptography/encoding/koblitz/Koblitz.java:12",
+          "has": "public static String[] encode(String input, int k, EllipticCurve E)"
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Standard output console",
+          "data": "converted and encoded/decoded strings",
+          "kind": "scrive",
+          "cite": "src/cryptography/Encoding.java:27",
+          "has": "System.out.println(\"Base16 encode:"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Console showcase drivers",
+          "kind": "comando",
+          "what": "cryptography.Converters.main and cryptography.Encoding.main"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard output console",
+          "kind": "state change",
+          "what": "converted numbers and encoded/decoded sample outputs printed to stdout"
+        }
+      ]
+    },
+    {
+      "name": "Hash digest computation showcase",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Console showcase drivers",
+        "Hash functions",
+        "Vendored JAR libraries",
+        "Standard output console"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Console showcase drivers",
+          "data": "invocation of Hashes.main with crypto.policy=unlimited",
+          "kind": "attiva",
+          "cite": "src/cryptography/Hashes.java:29",
+          "has": "public static void main(String[] args)"
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Hash functions",
+          "data": "sample inputs dispatched across 20 checksum, digest, and PBKDF2 hash families",
+          "kind": "chiama",
+          "cite": "src/cryptography/Hashes.java:35",
+          "has": "CRC.crc8(\"test\")"
+        },
+        {
+          "from": "Hash functions",
+          "to": "Vendored JAR libraries",
+          "data": "checksum and digest computation via JacksumAPI and Spongy Castle digest providers",
+          "kind": "usa",
+          "cite": "src/cryptography/hashes/sha/SHA.java:16",
+          "has": "JacksumAPI.getChecksumInstance"
+        },
+        {
+          "from": "Console showcase drivers",
+          "to": "Standard output console",
+          "data": "hexadecimal hash digest lines",
+          "kind": "scrive",
+          "cite": "src/cryptography/Hashes.java:35",
+          "has": "System.out.println(\"CRC-8 hash:"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Console showcase drivers",
+          "kind": "comando",
+          "what": "cryptography.Hashes.main"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard output console",
+          "kind": "state change",
+          "what": "computed digests for all 20 hash families printed to stdout"
+        }
+      ]
+    },
+    {
+      "name": "Local Ant build and JUnit verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Ant and Eclipse build",
+        "Vendored JAR libraries",
+        "Algorithm library",
+        "Compiled classes output",
+        "JUnit test suite",
+        "JUnit test reports"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Ant and Eclipse build",
+          "data": "ant build, ant JunitTestSuite, ant junitreport, or ant TestRunner command",
+          "kind": "attiva",
+          "cite": "build.xml:42",
+          "has": "<target depends=\"clean,build-subprojects,build-project\" name=\"build\"/>"
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "Vendored JAR libraries",
+          "data": "Cryptography.classpath assembly over all 15 JARs in jar/",
+          "kind": "usa",
+          "cite": "build.xml:12",
+          "has": "<path id=\"Cryptography.classpath\">"
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "Algorithm library",
+          "data": "javac compilation of src/ at source/target 1.8 and non-Java resource copy",
+          "kind": "attiva",
+          "cite": "build.xml:46",
+          "has": "<javac debug=\"true\""
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "Compiled classes output",
+          "data": "compiled .class files and copied IPM.js written to bin/",
+          "kind": "scrive",
+          "cite": "build.xml:30",
+          "has": "<mkdir dir=\"bin\"/>"
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "JUnit test suite",
+          "data": "forked JUnit execution of cryptography.JunitTestSuite with -ea",
+          "kind": "attiva",
+          "cite": "build.xml:108",
+          "has": "<test name=\"cryptography.JunitTestSuite\""
+        },
+        {
+          "from": "JUnit test suite",
+          "to": "Algorithm library",
+          "data": "all 73 *Test.java classes (80 @Test methods) exercising ciphers, converters, encodings, hashes, padding, random, and JWT",
+          "kind": "chiama",
+          "cite": "src/cryptography/JunitTestSuite.java:81",
+          "has": "@SuiteClasses({"
+        },
+        {
+          "from": "JUnit test suite",
+          "to": "JUnit test reports",
+          "data": "TEST-*.xml test results and framed HTML report generated in junit/",
+          "kind": "scrive",
+          "cite": "build.xml:123",
+          "has": "<report format=\"frames\" todir=\"${junit.output.dir}\"/>"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Ant and Eclipse build",
+          "kind": "comando",
+          "what": "ant junitreport (default), ant JunitTestSuite, ant Cryptography, ant build, or ant TestRunner"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Compiled classes output",
+          "kind": "state change",
+          "what": "bin/ populated with compiled bytecode and non-.java resources"
+        },
+        {
+          "node": "JUnit test reports",
+          "kind": "state change",
+          "what": "XML test results and HTML frames report written into junit/"
+        }
+      ]
+    },
+    {
+      "name": "Continuous integration Ant test workflow",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "CI workflow",
+        "Ant and Eclipse build",
+        "Compiled classes output",
+        "JUnit test suite",
+        "JUnit test reports"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "Git push to the repository",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/Tests.yml:3",
+          "has": "on: [push]"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "push repository event triggering workflow Tests",
+          "kind": "attiva",
+          "cite": ".github/workflows/Tests.yml:3",
+          "has": "on: [push]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "CI workflow",
+          "data": "build job scheduled on ubuntu-latest with AdoptOpenJDK 11",
+          "kind": "attiva",
+          "cite": ".github/workflows/Tests.yml:7",
+          "has": "runs-on: ubuntu-latest"
+        },
+        {
+          "from": "GitHub",
+          "to": "CI workflow",
+          "data": "checkout of repository sources via actions/checkout@v4.0.0",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/Tests.yml:10",
+          "has": "actions/checkout@v4.0.0"
+        },
+        {
+          "from": "CI workflow",
+          "to": "Ant and Eclipse build",
+          "data": "ant -noinput -buildfile build.xml executing default target junitreport",
+          "kind": "attiva",
+          "cite": ".github/workflows/Tests.yml:17",
+          "has": "run: ant -noinput -buildfile build.xml"
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "Compiled classes output",
+          "data": "clean compilation of src/ into bin/ against jar/*.jar",
+          "kind": "scrive",
+          "cite": "build.xml:46",
+          "has": "destdir=\"bin\""
+        },
+        {
+          "from": "Ant and Eclipse build",
+          "to": "JUnit test suite",
+          "data": "execution of cryptography.JunitTestSuite",
+          "kind": "attiva",
+          "cite": "build.xml:108",
+          "has": "<test name=\"cryptography.JunitTestSuite\""
+        },
+        {
+          "from": "JUnit test suite",
+          "to": "JUnit test reports",
+          "data": "JUnit XML and HTML reports generated in junit/",
+          "kind": "scrive",
+          "cite": "build.xml:118",
+          "has": "<target name=\"junitreport\" depends=\"JunitTestSuite\">"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CI workflow",
+          "kind": "evento del repository",
+          "what": "push event on GitHub"
+        }
+      ],
+      "effects": [
+        {
+          "node": "JUnit test reports",
+          "kind": "state change",
+          "what": "compiled classes in bin/ and JUnit XML/HTML reports in junit/ on the CI runner"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "build.xml", "kind": "ant-project"}
+  ],
+  "gaps": [
+    {
+      "what": "Root documentation, images, gitignore, and spellcheck wordlist (README.md, LICENSE, .gitignore, img/crypto_policy_note.png, img/cryptography_repository_image.png, dict/dictionary)",
+      "why": "Documentation, binary screenshots, ignore rules, and an unreferenced 26-term spellcheck wordlist owned only by the root Cryptography node (.)."
+    },
+    {
+      "what": "Standalone JavaScript Eaton HMAC demo (src/cryptography/other/hmac/IPM.js) and NESSIE cipher vector mains (Anubis.java:458, Khazad.java:319)",
+      "why": "IPM.js is copied to bin/ by ant init (build.xml:31) with no declared JavaScript runtime or test target; Anubis.main and Khazad.main are standalone test-vector generators (Khazad waits on System.in.read()) not wired into build.xml."
+    },
+    {
+      "what": "Companion Android application (com.nitramite.cryptography linked at README.md:12) and stale Eclipse p2 plugin paths (build.xml:9-10)",
+      "why": "Both live outside this repository; JUnit 4.libraryclasspath paths under ../../.p2/pool/plugins/ are superseded in Cryptography.classpath by jar/org.junit_4.13.0.v20200204-1500.jar and jar/core-1.3.0.jar."
+    },
+    {
+      "what": "CI test failure enforcement on JUnit errors",
+      "why": "Neither <junit> task in build.xml (lines 55 and 106) sets haltonfailure or failureproperty, and Tests.yml runs bare ant -noinput -buildfile build.xml without inspecting junit/TEST-*.xml."
+    }
+  ]
+}

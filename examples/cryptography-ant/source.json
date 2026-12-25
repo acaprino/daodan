@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/norkator/cryptography",
+  "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
+  "licence": "MIT",
+  "why": "Single-module Java educational cryptography sample collection built and tested with Apache Ant (build.xml) and 15 vendored JARs in jar/, with Eclipse metadata (.classpath/.project), conflicting declared Java versions (1.7 in .classpath, 1.8 in build.xml, JDK 11 in GitHub Actions), runnable console showcase drivers (ant Ciphers, ant TestRunner), a 73-class JUnit 4 suite, and PEM/JWT test fixtures."
+}

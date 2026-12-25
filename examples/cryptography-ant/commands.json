@@ -1,0 +1,434 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "cryptography-ant",
+  "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "-noinput",
+        "-buildfile",
+        "build.xml"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Tests.yml:17",
+      "has": "ant -noinput -buildfile build.xml",
+      "configured_in": "build.xml:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/workflows/Tests.yml:14"
+          },
+          {
+            "name": "ant",
+            "at": ".github/workflows/Tests.yml:17"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Runs the default Ant target (junitreport), which cleans bin/, compiles src/ against the 15 vendored JARs in jar/, executes JunitTestSuite (73 JUnit 4 test classes, 80 @Test methods), and writes XML and HTML reports to junit/.",
+      "note": "CI executes on ubuntu-latest with AdoptOpenJDK 11 (.github/workflows/Tests.yml:7,14-15). Neither <junit> task in build.xml sets haltonfailure or failureproperty, so assertion failures are recorded in junit/TEST-*.xml without failing the Ant exit code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "JunitTestSuite"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:104",
+      "has": "<target name=\"JunitTestSuite\" depends=\"build\">",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Builds the project and runs cryptography.JunitTestSuite (all 73 JUnit 4 test classes) in a forked JVM with assertions enabled (-ea), writing XML test output to junit/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "Cryptography"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:53",
+      "has": "<target name=\"Cryptography\" depends=\"build\">",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Builds the project and runs cryptography.JunitTestSuite followed by 37 individual JUnit 4 test classes (a legacy subset already included in JunitTestSuite), writing XML output to junit/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "TestRunner"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:99",
+      "has": "<target name=\"TestRunner\">",
+      "also_in": [
+        "README.md:190"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ant",
+            "build"
+          ],
+          "declared_in": "build.xml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Runs cryptography.TestRunner via JUnitCore.runClasses(JunitTestSuite.class) after setting crypto.policy=unlimited and prints failures and 'Tests success: true|false' to stdout.",
+      "note": "The TestRunner target omits depends=\"build\", so bin/ must be compiled with ant build first. README.md:190-193 also documents launching TestRunner.java from Eclipse.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "Ciphers"
+      ],
+      "interface": "Console showcase drivers",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:113",
+      "has": "<target name=\"Ciphers\">",
+      "also_in": [
+        "README.md:172"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ant",
+            "build"
+          ],
+          "declared_in": "build.xml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Starts cryptography.Ciphers (main) in a forked JVM, setting crypto.policy=unlimited and printing sample encryption/decryption outputs for 27 ciphers to stdout.",
+      "note": "The Ciphers target omits depends=\"build\", so ant build must run first to populate bin/. Additional console showcase drivers (Converters, Encoding, Hashes, Random, ECTesting, JWTTesting, Anubis, Khazad) have main() methods without Ant targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:42",
+      "has": "<target depends=\"clean,build-subprojects,build-project\" name=\"build\"/>",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Deletes bin/, copies non-.java resources from src/ into bin/, and compiles all Java sources in src/ with javac (source 1.8, target 1.8, debug info enabled) against Cryptography.classpath.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "build-project"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:44",
+      "has": "<target depends=\"init\" name=\"build-project\">",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Runs init and incrementally compiles src/ into bin/ with javac without cleaning bin/ first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:29",
+      "has": "<target name=\"init\">",
+      "needs": {
+        "tools": [
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Creates the bin/ directory and copies non-.java resources from src/ (including src/cryptography/other/hmac/IPM.js) into bin/ before compilation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "junitreport"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:118",
+      "has": "<target name=\"junitreport\" depends=\"JunitTestSuite\">",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.xml:6"
+          },
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Default Ant target: runs JunitTestSuite and transforms junit/TEST-*.xml into framed HTML reports under junit/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:38",
+      "has": "<target name=\"clean\">",
+      "needs": {
+        "tools": [
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Deletes the bin/ compiled output directory (leaves junit/ untouched).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Cryptography",
+      "root": ".",
+      "argv": [
+        "ant",
+        "cleanall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.xml:41",
+      "has": "<target depends=\"clean\" name=\"cleanall\"/>",
+      "needs": {
+        "tools": [
+          {
+            "name": "ant",
+            "at": "build.xml:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "build.xml",
+            "at": "build.xml:1"
+          }
+        ]
+      },
+      "what": "Delegates to clean to delete the bin/ compiled output directory.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "Cryptography",
+      "what": "no debug launch command declared for Cryptography",
+      "why": "javac compiles with debug=true and debuglevel=source,lines,vars (build.xml:5,46), but no Eclipse .launch file (gitignored at .gitignore:19) or Ant JDWP target is committed."
+    },
+    {
+      "class": "no_login",
+      "unit": "Cryptography",
+      "what": "Cryptography has no user or service login",
+      "why": "All code runs locally in-process with no network server, API client, authentication UI, or CI publication credentials."
+    },
+    {
+      "class": "other_kind",
+      "unit": "Cryptography",
+      "what": "Eclipse-generated no-op Ant targets build-subprojects (build.xml:43) and build-refprojects (build.xml:52), plus additional Java main() drivers without Ant targets (Converters, Encoding, Hashes, Random, ECTesting, JWTTesting, Anubis, Khazad) and standalone script src/cryptography/other/hmac/IPM.js",
+      "why": "build-subprojects and build-refprojects have empty bodies; the remaining main() classes and IPM.js are runnable manually from an IDE, java, or a JavaScript runtime but have no Ant target or CLI wrapper declared in build.xml or CI."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Cryptography",
+      "what": "stale Eclipse p2 JUnit/Hamcrest paths (../../.p2/pool/plugins/... at build.xml:9-10) and companion Android application (com.nitramite.cryptography linked at README.md:12)",
+      "why": "The ../../.p2/pool/plugins JAR paths point outside the checkout (superseded by jar/org.junit_4.13.0.v20200204-1500.jar and jar/core-1.3.0.jar in Cryptography.classpath), and the Android application lives outside this repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "Cryptography",
+      "what": "whether JUnit failures fail the CI job (.github/workflows/Tests.yml:17) and which JavaScript runtime executes src/cryptography/other/hmac/IPM.js",
+      "why": "build.xml:55 and build.xml:106 omit haltonfailure/failureproperty on <junit>, and IPM.js has no package.json, CI step, or documented runtime command; nothing of the project was executed."
+    }
+  ]
+}

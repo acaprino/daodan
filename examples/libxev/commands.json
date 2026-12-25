@@ -1,0 +1,855 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "libxev",
+  "commit": "451a2bc03644c2b70fb28a808313d12989bfa8e3",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
+        "test"
+      ],
+      "runner": "zig test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.zig:137",
+      "has": "const test_step = b.step(\"test\", \"Run tests\");",
+      "also_in": [
+        "README.md:310"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "build.zig.zon:3"
+          }
+        ]
+      },
+      "what": "Compiles and runs the host-platform libxev unit and backend integration test suite (xev-test).",
+      "note": "Accepts -Dtest-filter=<substr> (build.zig:116). Links libc on Linux and macOS (build.zig:126-129) and tests Dynamic, ThreadPool, intrusive data structures, C ABI sizes (non-WASI), and the host OS backends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop",
+        "-c",
+        "zig",
+        "build",
+        "test",
+        "--summary",
+        "all"
+      ],
+      "runner": "zig test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:85",
+      "has": "nix develop -c zig build test --summary all",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/test.yml:75"
+          },
+          {
+            "name": "zig",
+            "at": "flake.nix:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "ZIG_LOCAL_CACHE_DIR",
+            "at": ".github/workflows/test.yml:62"
+          },
+          {
+            "name": "ZIG_GLOBAL_CACHE_DIR",
+            "at": ".github/workflows/test.yml:63"
+          }
+        ]
+      },
+      "what": "Runs the Linux x86_64 test suite (io_uring, epoll, timerfd, Dynamic, ThreadPool, C ABI) inside the Nix flake devShell in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
+        "test",
+        "--summary",
+        "all"
+      ],
+      "runner": "zig test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:133",
+      "has": "zig build test --summary all",
+      "also_in": [
+        ".github/workflows/test.yml:118",
+        ".github/workflows/test.yml:153"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": ".github/workflows/test.yml:128"
+          }
+        ],
+        "env": [
+          {
+            "name": "ZIG_VERSION",
+            "at": ".github/workflows/test.yml:4"
+          }
+        ]
+      },
+      "what": "Runs the libxev test suite with full step summary on macOS (aarch64), Windows (x86_64), and FreeBSD (x86_64 VM) in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.zig:141",
+      "has": "if (static_lib) |v| b.installArtifact(v);",
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "build.zig.zon:3"
+          }
+        ]
+      },
+      "what": "Builds and installs static and native dynamic libxev C libraries, include/xev.h, xev-test, and man pages (if scdoc is on PATH) into zig-out/.",
+      "note": "Accepts -Dtarget, -Doptimize, -Demit-man-pages, -Demit-example, and -Demit-bench (build.zig:11-34).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:299",
+      "has": "zig build install",
+      "from_docs": true,
+      "configured_in": "build.zig:141",
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "build.zig.zon:3"
+          }
+        ]
+      },
+      "what": "Explicit install step documented in README.md that builds and installs libxev into the FHS-structured zig-out/ prefix (customizable with --prefix).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
+        "-Doptimize=ReleaseFast",
+        "-Demit-man-pages",
+        "--prefix",
+        "$out",
+        "install"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/package.nix:27",
+      "has": "zig build -Doptimize=ReleaseFast -Demit-man-pages --prefix $out install",
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "nix/package.nix:14"
+          },
+          {
+            "name": "scdoc",
+            "at": "nix/package.nix:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "HOME",
+            "at": "nix/package.nix:22"
+          },
+          {
+            "name": "TMPDIR",
+            "at": "nix/package.nix:22"
+          }
+        ]
+      },
+      "what": "Builds ReleaseFast libxev libraries, header, test binary, and scdoc man pages inside the Nix derivation installPhase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop",
+        "-c",
+        "zig",
+        "build",
+        "--summary",
+        "all",
+        "-Dtarget=${{ matrix.target }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:54",
+      "has": "nix develop -c zig build --summary all -Dtarget=${{ matrix.target }}",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/test.yml:44"
+          },
+          {
+            "name": "zig",
+            "at": "flake.nix:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "ZIG_LOCAL_CACHE_DIR",
+            "at": ".github/workflows/test.yml:30"
+          },
+          {
+            "name": "ZIG_GLOBAL_CACHE_DIR",
+            "at": ".github/workflows/test.yml:31"
+          }
+        ]
+      },
+      "what": "Cross-compiles libxev for 7 targets (aarch64/x86_64 linux gnu/musl, aarch64/x86_64 macos, x86_64-windows-gnu) inside the Nix devShell in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop",
+        "-c",
+        "zig",
+        "build",
+        "-Demit-example",
+        "-Demit-bench",
+        "--summary",
+        "all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:91",
+      "has": "nix develop -c zig build -Demit-example -Demit-bench --summary all",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/test.yml:75"
+          },
+          {
+            "name": "zig",
+            "at": "flake.nix:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "ZIG_LOCAL_CACHE_DIR",
+            "at": ".github/workflows/test.yml:62"
+          },
+          {
+            "name": "ZIG_GLOBAL_CACHE_DIR",
+            "at": ".github/workflows/test.yml:63"
+          }
+        ]
+      },
+      "what": "Compiles libxev plus all 5 example binaries and 12 ReleaseFast benchmark binaries on Linux inside the Nix devShell in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
+        "-Demit-example",
+        "-Demit-bench",
+        "--summary",
+        "all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:136",
+      "has": "zig build -Demit-example -Demit-bench --summary all",
+      "also_in": [
+        ".github/workflows/test.yml:119",
+        ".github/workflows/test.yml:156"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": ".github/workflows/test.yml:128"
+          }
+        ],
+        "env": [
+          {
+            "name": "ZIG_VERSION",
+            "at": ".github/workflows/test.yml:4"
+          }
+        ]
+      },
+      "what": "Compiles libxev plus all 5 examples and 12 benchmarks on macOS, Windows, and FreeBSD in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:94",
+      "has": "run: nix build",
+      "configured_in": "flake.nix:60",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/test.yml:75"
+          }
+        ],
+        "files": [
+          {
+            "name": "flake.nix",
+            "at": "flake.nix:60"
+          },
+          {
+            "name": "flake.lock",
+            "at": "flake.lock:1"
+          },
+          {
+            "name": "nix/package.nix",
+            "at": "nix/package.nix:8"
+          }
+        ]
+      },
+      "what": "Builds the default Nix flake package (packages.libxev) in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "nix",
+        "flake",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:49",
+      "has": "run: nix flake check",
+      "also_in": [
+        ".github/workflows/test.yml:80"
+      ],
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/test.yml:44"
+          }
+        ]
+      },
+      "what": "Validates flake.nix evaluation and outputs before running builds and tests in Linux CI jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:40",
+      "has": "devShells.default = pkgs.mkShell {",
+      "also_in": [
+        ".envrc:4",
+        "shell.nix:12"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "what": "Enters the Nix development shell providing zig 0.16.0, scdoc, mandoc, wabt, wasmtime, wasmer, and nodejs (also activated via direnv .envrc and legacy shell.nix).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "ssh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:103",
+      "has": "run: sudo systemctl start ssh",
+      "platform": "linux",
+      "what": "Starts sshd on the Namespace Cloud Linux host prior to launching vmactions/freebsd-vm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "wget"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:112",
+      "has": "pkg install -y wget",
+      "platform": "freebsd",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "update"
+          ],
+          "declared_in": ".github/workflows/test.yml:110"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "upgrade",
+            "-y"
+          ],
+          "declared_in": ".github/workflows/test.yml:111"
+        }
+      ],
+      "what": "Updates FreeBSD packages and installs wget inside the FreeBSD CI VM.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "libxev",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-O",
+        "/tmp/zig-x86_64-freebsd-${{ env.ZIG_VERSION }}.tar.xz",
+        "https://ziglang.org/download/${{ env.ZIG_VERSION }}/zig-x86_64-freebsd-${{ env.ZIG_VERSION }}.tar.xz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:115",
+      "has": "wget -O /tmp/zig-x86_64-freebsd-${{ env.ZIG_VERSION }}.tar.xz",
+      "platform": "freebsd",
+      "needs": {
+        "env": [
+          {
+            "name": "ZIG_VERSION",
+            "at": ".github/workflows/test.yml:4"
+          }
+        ]
+      },
+      "what": "Downloads the FreeBSD Zig 0.16.0 tarball inside the FreeBSD CI VM; subsequent lines extract it to /tmp and alias zig (lines 116-117).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "website",
+      "root": "website",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "website/package-lock.json:4",
+      "has": "\"lockfileVersion\": 2,",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "website/package-lock.json:4"
+          }
+        ],
+        "files": [
+          {
+            "name": "website/package.json",
+            "at": "website/package.json:1"
+          },
+          {
+            "name": "website/package-lock.json",
+            "at": "website/package-lock.json:1"
+          }
+        ]
+      },
+      "what": "Installs locked npm dependencies for the scaffolded Next.js + Nextra documentation website.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "website",
+      "interface": "Documentation website",
+      "surface": "web",
+      "root": "website",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:6",
+      "has": "\"dev\": \"next dev\",",
+      "needs": {
+        "tools": [
+          {
+            "name": "nodejs",
+            "at": "flake.nix:52"
+          },
+          {
+            "name": "npm",
+            "at": "website/package.json:5"
+          }
+        ]
+      },
+      "what": "Starts the Next.js + Nextra development server for website/ (no port flag declared; Next.js defaults to 3000).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "website",
+      "root": "website",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:7",
+      "has": "\"build\": \"next build\",",
+      "needs": {
+        "tools": [
+          {
+            "name": "nodejs",
+            "at": "flake.nix:52"
+          },
+          {
+            "name": "npm",
+            "at": "website/package.json:5"
+          }
+        ]
+      },
+      "what": "Builds the production Next.js + Nextra bundle under website/.next/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "website",
+      "interface": "Documentation website",
+      "surface": "web",
+      "root": "website",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:8",
+      "has": "\"start\": \"next start\",",
+      "before": [
+        {
+          "root": "website",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "website/package.json:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nodejs",
+            "at": "flake.nix:52"
+          },
+          {
+            "name": "npm",
+            "at": "website/package.json:5"
+          }
+        ]
+      },
+      "what": "Starts the production Next.js server for website/ after npm run build (no port flag declared; Next.js defaults to 3000).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "website",
+      "root": "website",
+      "argv": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:9",
+      "has": "\"lint\": \"next lint\"",
+      "configured_in": "website/.eslintrc.json:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "nodejs",
+            "at": "flake.nix:52"
+          },
+          {
+            "name": "npm",
+            "at": "website/package.json:5"
+          }
+        ]
+      },
+      "what": "Runs Next.js ESLint checks (next/core-web-vitals) over website/.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "ZIG_VERSION",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:115",
+        ".github/workflows/test.yml:116",
+        ".github/workflows/test.yml:117",
+        ".github/workflows/test.yml:130",
+        ".github/workflows/test.yml:150"
+      ],
+      "default_in": ".github/workflows/test.yml:4",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:4",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "libxev"
+      ],
+      "what": "Pins Zig 0.16.0 across the FreeBSD, macOS, and Windows GitHub Actions jobs."
+    },
+    {
+      "name": "ZIG_LOCAL_CACHE_DIR",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:30",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test.yml:62",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "libxev"
+      ],
+      "what": "Read by the Zig compiler to store its local build cache under /zig/local-cache so Namespace Cloud persists it across CI runs."
+    },
+    {
+      "name": "ZIG_GLOBAL_CACHE_DIR",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:31",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test.yml:63",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "libxev"
+      ],
+      "what": "Read by the Zig compiler to store its global cache under /zig/global-cache so Namespace Cloud persists it across CI runs."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "nix/package.nix:22",
+          "where": "config",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "libxev"
+      ],
+      "what": "Read by the Zig compiler for its default cache directory during the Nix derivation build; nix/package.nix exports HOME=$TMPDIR so Zig can write inside the Nix sandbox."
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "nix/package.nix:22"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "libxev"
+      ],
+      "what": "Temporary build directory supplied by Nix stdenv and read by nix/package.nix preBuild to set HOME for the Zig cache."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "unit": "libxev",
+      "class": "not_started",
+      "what": "libxev is a Zig and C library with no standalone service start command.",
+      "why": "Consumers import the Zig xev module or link static/dynamic libxev; the 5 examples and 12 benchmarks are optional binaries built with -Demit-example and -Demit-bench."
+    },
+    {
+      "unit": "libxev",
+      "class": "no_debug",
+      "what": "No debugger or profiler command is declared for libxev.",
+      "why": "Neither build.zig, flake.nix, .github/workflows/test.yml, nor README.md declares a debug or profiling launcher."
+    },
+    {
+      "unit": "libxev",
+      "class": "no_login",
+      "what": "No authentication or user accounts exist.",
+      "why": "libxev is an in-process event loop library with no login surface."
+    },
+    {
+      "unit": "libxev",
+      "class": "other_kind",
+      "what": "README.md documents four stale build commands whose -D flags do not exist in build.zig, plus a man viewer command.",
+      "why": "README.md:255 (zig build -Dman-pages), README.md:278 (zig build -Dexample-name=_basic.zig), README.md:323 (zig build -Dtarget=aarch64-macos -Dinstall-tests), and README.md:334 (zig build test -Dtarget=wasm32-wasi -Dwasmtime) predate build.zig's current options (-Demit-man-pages, -Demit-example, unconditional test_exe install, and commented-out WASI tests at .github/workflows/test.yml:18, 86-88). README.md:262 (man zig-out/share/man/man7/xev.7) is a manual reader invocation."
+    },
+    {
+      "unit": "website",
+      "class": "no_tests",
+      "what": "website has no test script or test suite.",
+      "why": "website/package.json declares only dev, build, start, and lint scripts, and .github/workflows/test.yml does not run any website jobs."
+    },
+    {
+      "unit": "website",
+      "class": "port_not_declared",
+      "what": "The listening port of website's Next.js server is not declared in repository files.",
+      "why": "website/package.json runs bare next dev and next start without -p/--port or PORT configuration (Next.js defaults to 3000)."
+    },
+    {
+      "unit": "website",
+      "class": "no_debug",
+      "what": "No debug command is declared for website.",
+      "why": "website/package.json has no Node inspector or debug script."
+    },
+    {
+      "unit": null,
+      "class": "not_established",
+      "what": "No command was executed during intake, and CI Linux/FreeBSD jobs depend on custom Namespace Cloud runner images.",
+      "why": "Reference intake reads source files without running project code (in_daodan is \"not measured\" everywhere), and the preinstalled state of namespace-profile-mitchellh-sm(-systemd) is outside the repository."
+    }
+  ]
+}
