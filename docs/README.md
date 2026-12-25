@@ -146,18 +146,7 @@ and [which other connection points were studied](research/flow-connection-points
 | Does model review improve stack detection? | [Step 4 review](specs/proposed/stack-review.md) | Neither variant met the [benchmark criteria](../benchmarks/stack-review/README.md#result). Proposed corrections are stored separately. |
 | Does a dependency change reach the right reviewer? | [Reviewer selection](../benchmarks/review-dependencies/README.md) | Selection for manifest changes. [Recall on known defects](../benchmarks/review-recall/README.md) is measured only for [interface layers](../benchmarks/review-recall/interface-layers.md). |
 | Can a click be traced to a function? | [Step 7 drivers](architecture/steps/07-run-and-observe.md#active-surfaces) · [Tested controls](architecture/services/ui-agent/lettori.md) | The [guided Kiri experiment](../benchmarks/ui-vision/step7.md#results) linked presses to Python calls on web and Tk using a simulated model. |
-
-**Guided UI exploration.** Ordinary analyses use scripts. Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
-from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) through
-[state-graph memory](plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) to
-[one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
-For the implemented benchmark, follow [one session](architecture/services/ui-agent/sessione.md)
-through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md) and
-[web and desktop adapters](architecture/services/ui-agent/adattatore.md). Compare the
-[live results](../benchmarks/ui-vision/agent.md#live-results) with the
-[separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan).
-The [integration plan](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) covers the work
-needed to bring guided exploration into ordinary analyses.
+| How would a model guide the UI exploration? | [Proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve) · [UI agent](architecture/services/ui-agent/README.md) | Ordinary analyses use scripts. The benchmark's [live results](../benchmarks/ui-vision/agent.md#live-results) stand beside the [separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan); the [integration plan](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) covers what ordinary analyses still need. |
 
 ## Roadmap
 
