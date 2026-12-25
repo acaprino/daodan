@@ -275,3 +275,24 @@ in [`registro.json`](../../docs/plans/prodotto-minimo/ciclo/registro.json). Ever
 | `b5f74eb63` (W3 high-priority findings `A1`–`A10`) | Pod signal pause, engine ownership, WSL readiness, Xvfb/Bun/ZAP/WebKit/Tauri teardown, window probe/reader guards, `python_record` reentrancy/fork, JVM/Go/library privilege & digest checks, version rules, `pkg-config`, Callgrind streaming, Playwright timeouts, UI dialogue leak guard | `tests/test_w3_high_fixes.py` (in `Verify` `linux`) | 22 | **`22 / 22` passed** (`ap-01RilqIsf9VYtNX3OhHQCj` and `Verify` [`51672056225`](https://github.com/acaprino/daodan/actions/runs/51672056225)) |
 | Plan & W10 review `R-0001`–`R-0016` (`registro.json`) | Regex budget (`R-0001`), W3–W5 decisions `DR-D24`–`DR-D30` (`R-0002`–`R-0008`), W7 `D20.4` (`R-0009`), W10 `D31.1`/`D29.1` (`R-0010`–`R-0011`), single-project pilot gaps (`R-0012`–`R-0016`) | `tests/test_codebase_map_patterns.py` (`R-0001`), `docs/plans/prodotto-minimo/ciclo/registro.py controlla` | — | `R-0002`–`R-0008` decided; `R-0010`–`R-0011` applied; `R-0012`–`R-0016` parked (`casi: 1`); `R-0001` reproduced on `fa44b825f` (`11` core files above historical regex cap in `ap-Xt41O43zW7Qg1ieg8SfaCl`, non-blocking parked item) |
 | New `D28.6` candidate findings `R-0017`–`R-0023` | `container_runner.py` JDK 27 pre-map defect (`R-0017`), `lldap` `1,800 s` timeout (`R-0018`), `paperless-ngx` Python `3.15.3` recorder selection (`R-0019`), stale PR #221 / PR #229 / `D28.3` test fixtures (`R-0020`), `F8` host-review loop (`R-0021`), `system_map._reachable` `KeyError` (`R-0022`), 4 unit failures in `e7bbd476e` (`R-0023`) | Recorded in [`registro.json`](../../docs/plans/prodotto-minimo/ciclo/registro.json) at `giro: 119` | — | Open for the post-`D28.6` `DR-D28` corrective batch before `D28.5` |
+
+## Tests known to be red
+
+On **24 December 2026** at `603b86fc`, the level 1 tests that the
+[tool playbook](../../docs/reference/tool-playbook.md#reference-tests-from-free-to-paid) names for each tool (excluding
+`test_real_*`) ran in a cloud session: **1,679 passed, 17 failed and 168 were skipped** (mostly gated real tests).
+Without `mcp` in the environment, two more tests fail. Separate `D28.6` Modal checks also flagged
+`tests/test_map_refused_answers.py` (5 failures from `KeyError: 'prodotto'` in `system_map.py:523`, `R-0022`),
+`tests/test_findings_execution.py` (7 failures) and `tests/test_findings_selection.py` (1 failure) whose fixtures lacked
+a `github.com:443` approval under the zero-whitelist gateway (#221), and `tests/test_kiri_dotenv.py:207` after #229
+(`R-0020`). Compare a new run against this list before blaming a change:
+
+| Failing file | Tests | What the failure says |
+| --- | ---: | --- |
+| `tests/test_codebase_map_docker_build.py` | 11 | stand-in expects two values from `container.PHASE_REPORT`, which now holds more |
+| `tests/test_codebase_map_dynamic_app.py`, `tests/test_codebase_map_container.py` | 2 | reference `passive_run` and `engine_pass` where removed |
+| `tests/test_codebase_map_dynamic_rust.py`, `tests/test_findings_system_packages.py` | 2 | stand-ins expect former phase count and former `install` arguments (`recommends=True`) |
+| `tests/test_codebase_map_preparation.py` | 1 | check on where restore writes its log (and `uv pip install` failure at line 1650 in `D28.6`) |
+| `tests/test_codebase_map_dynamic_dotnet.py` | 1 | stand-in engine does not find the `Mono.Cecil` package |
+| `tests/test_map_refused_answers.py` (`D28.6`) | 5 | real regression: `KeyError: 'prodotto'` in `system_map.py:523` |
+| `tests/test_findings_execution.py`, `tests/test_findings_selection.py` (`D28.6`) | 8 | fixtures missing `github.com:443` approval after #221 |
