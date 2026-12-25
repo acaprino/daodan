@@ -15,7 +15,7 @@ const expectedPython = resolve(runtimeArg).toLowerCase();
 const sample = resolve(sampleArg);
 const sampleName = basename(sample);
 
-const VIEWS = ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore'];
+const VIEWS = ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore', 'Macchine'];
 
 function server() {
   const escaped = expectedPython.replaceAll("'", "''");

@@ -77,7 +77,7 @@ try {
     await page.keyboard.press('Escape');
     await palette.waitFor({ state: 'detached' });
     // The frame: the places in the sidebar, the context in the row at the top, the service and the keys at the foot.
-    for (const name of ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore']) await tab(name).waitFor();
+    for (const name of ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore', 'Macchine']) await tab(name).waitFor();
     assert.equal(await tab('Analisi').getAttribute('aria-current'), 'page');
     await page.evaluate(() => document.fonts.ready);
     const beside = (await tab('Motore').boundingBox()).y;  // before there is a graph to count

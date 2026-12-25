@@ -1611,3 +1611,36 @@ test('«Più tardi» lasts for this run of the server: the page loaded again doe
   shutAgain.sources[0].send('app', locked);
   assert.equal(shutAgain.now().vaultView, 'locked');
 });
+
+test('the Linux machine is read while its page is in view, its container’s lines with it, and an old answer changes nothing', async () => {
+  let state = 'off', answer: ((found: object) => void) | null = null, held = false;
+  const { model, now, asked, said } = setup({
+    '/api/app/machine': () => (held ? new Promise(resolve => { answer = resolve; }) : { state, analysis: false }),
+    '/api/app/machine/log': ({ query }) => ({ state: 'shown', text: query.get('name') }),
+    '/api/app/machine/start': () => { state = 'on'; return { state, analysis: false }; },
+    '/api/app/machine/stop': ({ body }) => (body.analysis ? { state: 'off', analysis: false } : fails(400, 'the machine works for an analysis')),
+  });
+  model.start();
+  const leave = model.watchMachine();
+  await turn();
+  assert.equal(now().machine?.state, 'off');
+  leave();  // the page is no longer in view: no question goes on by itself
+  held = true;
+  const again = model.watchMachine();
+  await turn();
+  await model.turnMachine(true);
+  assert.deepEqual([now().machine?.state, now().machineTurning], ['on', '']);
+  answer!({ state: 'off', analysis: false });  // asked before it was turned on
+  await turn();
+  assert.equal(now().machine?.state, 'on');
+  again();
+  const shut = model.showMachineLog('daodan-0123456789ab');
+  await turn();
+  assert.deepEqual(now().machineLog, { name: 'daodan-0123456789ab', found: { state: 'shown', text: 'daodan-0123456789ab' }, error: '' });
+  shut();
+  assert.equal(now().machineLog, null);
+  await model.turnMachine(false);  // refused: said, and the machine stays as it was
+  assert.deepEqual([now().machine?.state, now().machineTurning, said()], ['on', '', ['the machine works for an analysis']]);
+  await model.turnMachine(false, true);
+  assert.deepEqual([now().machine?.state, asked('/api/app/machine').length], ['off', 2]);
+});

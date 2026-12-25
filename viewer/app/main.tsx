@@ -18,6 +18,7 @@ import { analysisActions, AnalysisScreen } from './analysis.tsx';
 import { CodeScreen } from './code-screen.tsx';
 import { CommandDialog } from './command-form.tsx';
 import { engineActions, EngineScreen } from './engine-screen.tsx';
+import { MachinesScreen } from './machines-screen.tsx';
 import { FrameContext } from './frame.tsx';
 import type { Detail, Frame } from './frame.tsx';
 import { graphActions, GraphScreen, useVisible } from './graph-screen.tsx';
@@ -45,7 +46,7 @@ import { toggleWhole } from './work.tsx';
 
 // The screens, each with what is in the window's action bar once the server is read (null where there is nothing: an element that draws
 // nothing would leave an empty bar). Each is held once: the ones already seen stay as they were left.
-const SCREENS: Record<Place, ReactNode> = { overview: <OverviewScreen />, analysis: <AnalysisScreen />, graph: <GraphScreen />, code: <CodeScreen />, exploration: <ExplorationScreen />, engine: <EngineScreen /> };
+const SCREENS: Record<Place, ReactNode> = { overview: <OverviewScreen />, analysis: <AnalysisScreen />, graph: <GraphScreen />, code: <CodeScreen />, exploration: <ExplorationScreen />, engine: <EngineScreen />, machines: <MachinesScreen /> };
 const ACTIONS: Partial<Record<Place, (s: Snapshot, narrow: boolean) => ReactNode>> = { analysis: analysisActions, graph: graphActions, engine: engineActions };
 
 // Whether the focus is in the details, beside the content or over it, or in the palette that closes them.

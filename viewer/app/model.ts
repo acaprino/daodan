@@ -25,7 +25,7 @@ import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, P
 import type { Findings } from './problems.ts';
 import type { SecurityReport } from './security.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, Machine, MachineLog, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { OF_THE_RUN, readKept, STORAGE, VAULT_LATER } from './storage.ts';
@@ -35,6 +35,7 @@ import type { VaultView } from './vault.ts';
 
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
+const MACHINE_MS = 4000;  // from an answer of the Linux machine to the next question, while its page is in view
 const FORESEE_MS = 300;  // after the last change of a command's choices, its starts are asked about
 const MAX_EVENTS = 1000;
 
@@ -67,7 +68,7 @@ export function createModel(host: Host) {
     changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
     engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, vaultView: null, vaultBusy: false, vaultError: '',
+    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, machine: null, machineError: '', machineTurning: '', machineLog: null, vaultView: null, vaultBusy: false, vaultError: '',
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -1060,6 +1061,53 @@ export function createModel(host: Host) {
     try { await post('/api/app/ask/stop', {}); } catch (error) { say(causeOf(error), 'error'); }
   }
 
+  // -- the Linux machine ---------------------------------------------------------------------------------------------------
+
+  let machineAsked = 0, machineWatched = 0;  // an answer from before the person turned it on or off is dropped; one watch at a time
+  async function loadMachine(): Promise<void> {
+    const mine = ++machineAsked;
+    try {
+      const machine = await get<Machine>('/api/app/machine');
+      if (mine === machineAsked) set({ machine, machineError: '' });
+    } catch (error) { if (mine === machineAsked) set({ machineError: causeOf(error) }); }
+  }
+  async function loadMachineLog(): Promise<void> {
+    const name = now.machineLog?.name;
+    if (name === undefined) return;
+    const said = (patch: { found?: MachineLog; error: string }) => {
+      if (now.machineLog?.name === name) set({ machineLog: { ...now.machineLog, ...patch } });
+    };
+    try { said({ found: await get<MachineLog>(`/api/app/machine/log?${new URLSearchParams({ name })}`), error: '' }); }
+    catch (error) { said({ error: causeOf(error) }); }
+  }
+  // Read again and again until the answer is called: while the page is in view, one question at a time.
+  function watchMachine(): () => void {
+    const mine = ++machineWatched;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const turn = async () => {
+      await loadMachine();
+      if (mine === machineWatched) await loadMachineLog();
+      if (mine === machineWatched) timer = setTimeout(turn, MACHINE_MS);
+    };
+    void turn();
+    return () => { clearTimeout(timer); if (mine === machineWatched) machineWatched += 1; };
+  }
+  // `analysis`: the person agreed to stop the analysis that works in it.
+  async function turnMachine(on: boolean, analysis = false): Promise<void> {
+    if (now.machineTurning) return;
+    set({ machineTurning: on ? 'start' : 'stop' });
+    try {
+      const machine = await post<Machine>(`/api/app/machine/${on ? 'start' : 'stop'}`, on ? {} : { analysis });
+      machineAsked += 1;
+      set({ machine, machineError: '' });
+    } catch (error) { say(causeOf(error), 'error'); } finally { set({ machineTurning: '' }); }
+  }
+  function showMachineLog(name: string): () => void {
+    set({ machineLog: { name, found: null, error: '' } });
+    void loadMachineLog();
+    return () => { if (now.machineLog?.name === name) set({ machineLog: null }); };
+  }
+
   // -- the conversation of the UI exploration ----------------------------------------------------------------------------
 
   // What the exploration said since the last reading, read when the state says there is more or a request changed; one reading at a
@@ -1338,7 +1386,7 @@ export function createModel(host: Host) {
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, startNewProfile, selectEngineProfile, deleteEngineProfile, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
-    replyHosts, tellExplorer,
+    replyHosts, tellExplorer, watchMachine, turnMachine, showMachineLog,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, setStartFile, leaveField, toggleCiStep, editMemory, runCommands,
     showVault, hideVault, openVault, restartVault,

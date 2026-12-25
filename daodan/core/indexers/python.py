@@ -790,6 +790,8 @@ def _boxed(
 
     prep_log = out / "prepare.log"
     prep_text = prep_log.read_text(encoding="utf-8", errors="replace") if prep_log.is_file() else ""
+    # its count of the libraries is for the page (`module_runtime.libraries_mark`), never part of a cause
+    prep_text = "\n".join(line for line in prep_text.splitlines() if not line.startswith("DAODAN-LIBRARIES "))
     if f"DAODAN-MISSING scip-python@{VERSION}" in prep_text:
         tail = " | ".join(line.strip() for line in prep_text.splitlines() if line.strip() and "DAODAN-MISSING" not in line)[-400:]
         raise runtime.Unavailable(
